@@ -1,0 +1,46 @@
+<UserControl x:Class="LanShifter.Keycap"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="48" Height="48" SnapsToDevicePixels="True">
+    <Grid>
+        <!-- Skirt: the darker sides of the key. -->
+        <Border x:Name="Skirt" CornerRadius="12" Background="{StaticResource Deep}" />
+
+        <!-- Gold rim that glows once when a fix lands. -->
+        <Border x:Name="Rim" CornerRadius="12" BorderBrush="{StaticResource Gold}" BorderThickness="1.5" Opacity="0" />
+
+        <Grid x:Name="Face">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="FaceShift" />
+            </Grid.RenderTransform>
+            <Border x:Name="Top" Margin="3,2,3,6" CornerRadius="9" Background="{StaticResource CapFace}">
+                <Border CornerRadius="9" BorderThickness="0,1,0,0" BorderBrush="#36FFFFFF" />
+            </Border>
+            <Border x:Name="Sheen" Margin="3,2,3,6" CornerRadius="9" Opacity="0">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.3,0.2" GradientOrigin="0.3,0.2" RadiusX="0.9" RadiusY="0.9">
+                        <GradientStop Color="#30FFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <TextBlock x:Name="LatinLegend" Text="S" Foreground="{StaticResource Moon}"
+                       FontSize="13" FontWeight="SemiBold" Margin="8,4,0,0"
+                       HorizontalAlignment="Left" VerticalAlignment="Top"
+                       RenderTransformOrigin="0.5,0.5">
+                <TextBlock.RenderTransform>
+                    <ScaleTransform x:Name="LatinScale" />
+                </TextBlock.RenderTransform>
+            </TextBlock>
+            <TextBlock x:Name="OtherLegend" Text="س" Foreground="{StaticResource Gold}"
+                       FontSize="17" FontWeight="ExtraBold" Margin="0,0,8,6"
+                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       RenderTransformOrigin="0.5,0.6">
+                <TextBlock.RenderTransform>
+                    <ScaleTransform x:Name="OtherScale" />
+                </TextBlock.RenderTransform>
+            </TextBlock>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>LanShifter</RootNamespace>
+    <AssemblyName>LanShifter</AssemblyName>
+    <ApplicationIcon>Assets\LanShifter.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>LanShifter</Product>
+    <Description>Fixes text typed on the wrong keyboard layout.</Description>
+    <Copyright>LanShifter</Copyright>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Assets\LanShifter.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The engine is compiled straight into the exe so LanShifter ships as one file. -->
+    <Compile Include="..\LanShifter.Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\LanShifter.Core\Models\*.lm.gz" LogicalName="LanShifter.Core.Models.%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

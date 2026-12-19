@@ -1,0 +1,24 @@
+<Window x:Class="LanShifter.KeyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LanShifter"
+        Title="LanShifter" Width="76" Height="80"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        UseLayoutRounding="True">
+    <Grid>
+        <local:Keycap x:Name="Cap" Margin="14,10,14,22" Cursor="Hand"
+                      Effect="{StaticResource FloatShadow}"
+                      AutomationProperties.Name="Fix the keyboard language of the selected text">
+            <local:Keycap.ToolTip>
+                <ToolTip Background="{StaticResource Deep}" BorderThickness="0" Padding="10,7" HasDropShadow="True"
+                         Placement="Right" HorizontalOffset="4">
+                    <StackPanel>
+                        <TextBlock Text="Fix selected text" Foreground="{StaticResource Moon}" FontFamily="{x:Static local:App.UiFont}" FontSize="12.5" />
+                        <TextBlock Text="Drag to move. Right-click for settings." Foreground="{StaticResource Mist}" FontFamily="{x:Static local:App.UiFont}" FontSize="11.5" Margin="0,2,0,0" />
+                    </StackPanel>
+                </ToolTip>
+            </local:Keycap.ToolTip>
+        </local:Keycap>
+    </Grid>
+</Window>
