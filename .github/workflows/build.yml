@@ -42,13 +42,6 @@ jobs:
           $count = (Get-ChildItem out/ui -Filter *.png).Count
           Write-Host "$count screenshots"
           if ($count -lt 90) { throw "Expected every page and widget state, got $count images" }
-      - name: Print previews (temporary, for review)
-        if: always()
-        shell: pwsh
-        run: |
-          Get-ChildItem out/ui -Filter *.png | Where-Object { $_.Name -match '-100-' -or $_.Name -match '-200-widget' } | ForEach-Object {
-            Write-Host "@@IMG $($_.Name) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))"
-          }
       - uses: actions/upload-artifact@v4
         with:
           name: LanShifter-package
