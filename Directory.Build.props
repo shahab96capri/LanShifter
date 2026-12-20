@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    One version for everything: the VERSION file at the repository root.
+    It becomes the assembly, file and product version of every project, which the
+    app shows in Settings and compares with the tag of the latest GitHub release.
+  -->
+  <PropertyGroup>
+    <LanShifterVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</LanShifterVersion>
+    <Version>$(LanShifterVersion)</Version>
+    <AssemblyVersion>$(LanShifterVersion).0</AssemblyVersion>
+    <FileVersion>$(LanShifterVersion).0</FileVersion>
+    <InformationalVersion>$(LanShifterVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

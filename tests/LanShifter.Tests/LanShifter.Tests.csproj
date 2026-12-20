@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LanShifter.Core\LanShifter.Core.csproj" />
+    <ProjectReference Include="..\..\src\LanShifter.Update\LanShifter.Update.csproj" />
   </ItemGroup>
 </Project>

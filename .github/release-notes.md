@@ -1,12 +1,12 @@
-The first version of LanShifter: a tiny floating key that fixes text typed on the wrong keyboard layout.
+LanShifter 1.1 brings a new look, a Persian interface, and updates that install themselves.
 
-Typed `sghl o,fd?` with English on when you meant Persian? Select it, click the key (or press **Ctrl + Alt + Space**), and it becomes `سلام خوبی؟`.
+**Download:** `LanShifter-v1.1.0-win.zip` below. Unzip it and run `LanShifter.exe`; nothing to install on Windows 10 or 11. From this version on, LanShifter can update itself from **Updates** in its window.
 
-**Download:** `LanShifter-windows.zip` below. Unzip it and run `LanShifter.exe`. There's nothing to install on Windows 10 or 11.
-
-- Reads every keyboard layout installed in Windows, including Persian and Persian (Standard).
-- Recognises 18 languages and fixes whole sentences. Text that is already right is left alone, and so are English words like "Windows" inside a Persian sentence.
-- Brings back Persian half-spaces (`می‌خواهم`, `کتاب‌ها`), turns `?` into `؟`, copes with Caps Lock, and restores English capitals.
-- Switches your keyboard to the language you meant once the text is fixed.
-- Puts your clipboard back afterwards.
-- Drag the key to move it. Right-click it, or click the tray icon, for settings.
+- New logo, icons and a redesigned floating key: click it to fix, drag it anywhere, and see what changed in a small card beside it.
+- A full LanShifter window: dashboard, settings, personal dictionary, correction history, shortcuts, updates and about.
+- Persian interface with a right-to-left layout, alongside English.
+- Personal dictionary: add names and terms so LanShifter recognises them.
+- Correction history, kept on your computer only, with one-click copy.
+- Choose your own keyboard shortcut (Ctrl + Alt + Space by default).
+- Adjustable opacity for the floating key, and a keyboard-language switcher on it.
+- Automatic updates from this page's releases, verified with SHA-256 before they're installed, with a backup and automatic rollback.

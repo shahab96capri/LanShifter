@@ -35,8 +35,22 @@ namespace LanShifter.Core
 
         public int WordCount => _zipf.Count;
 
+        /// <summary>Zipf frequency given to the person's own dictionary words: as common as everyday words.</summary>
+        public const float PersonalZipf = 5.0f;
+
+        private volatile HashSet<string> _personal = new HashSet<string>(StringComparer.Ordinal);
+
         /// <summary>Zipf frequency (roughly 1 to 8) of a known word, or null.</summary>
-        public float? Frequency(string word) => _zipf.TryGetValue(word, out var z) ? z : (float?)null;
+        public float? Frequency(string word) =>
+            _zipf.TryGetValue(word, out var z) ? Math.Max(z, _personal.Contains(word) ? PersonalZipf : 0f)
+            : _personal.Contains(word) ? PersonalZipf : (float?)null;
+
+        /// <summary>
+        /// Words from the person's dictionary (names, jargon) that count as known words of this language.
+        /// Expects words already normalised with <see cref="LanguageModels.NormalizeWord"/>.
+        /// </summary>
+        public void SetPersonalWords(IEnumerable<string> words) =>
+            _personal = new HashSet<string>(words ?? new string[0], StringComparer.Ordinal);
 
         public bool InAlphabet(char c) => _alphabet.Contains(c);
 
@@ -166,7 +180,13 @@ namespace LanShifter.Core
         {
             if (string.IsNullOrEmpty(language))
                 return null;
-            return _models.GetOrAdd(language, l => new Lazy<LanguageModel>(() => LoadBundled(l))).Value;
+            return _models.GetOrAdd(language, l => new Lazy<LanguageModel>(() =>
+            {
+                var model = LoadBundled(l);
+                if (model != null && _personal.TryGetValue(l, out var words))
+                    model.SetPersonalWords(words);
+                return model;
+            })).Value;
         }
 
         private static LanguageModel LoadBundled(string language)
@@ -177,6 +197,37 @@ namespace LanShifter.Core
                 return null;
             using (stream)
                 return LanguageModel.Load(language, stream);
+        }
+
+        private readonly ConcurrentDictionary<string, string[]> _personal = new ConcurrentDictionary<string, string[]>();
+
+        /// <summary>
+        /// Sets the person's own words for a language. They are applied to the model now if it is loaded,
+        /// or when it loads.
+        /// </summary>
+        public void SetPersonalWords(string language, IEnumerable<string> words)
+        {
+            if (string.IsNullOrEmpty(language))
+                return;
+            var list = new List<string>();
+            foreach (var w in words ?? new string[0])
+            {
+                string n = NormalizeWord(w, language);
+                if (n.Length > 0)
+                    list.Add(n);
+            }
+            _personal[language] = list.ToArray();
+            if (_models.TryGetValue(language, out var lazy) && lazy.IsValueCreated)
+                lazy.Value?.SetPersonalWords(list);
+        }
+
+        /// <summary>The form words are looked up in: lower case, typographic apostrophe folded, Arabic yeh and kaf as Persian in "fa".</summary>
+        public static string NormalizeWord(string word, string language)
+        {
+            string w = (word ?? "").Trim().ToLowerInvariant().Replace('\u2019', '\'');
+            if (language == "fa")
+                w = w.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9');
+            return w;
         }
 
         /// <summary>Loads models in the background so the first click is instant.</summary>

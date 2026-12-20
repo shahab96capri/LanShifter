@@ -1,0 +1,53 @@
+name: Release
+
+# Push a tag like v1.2.0 (matching the VERSION file) to publish that version.
+# Nothing is published unless the tests, the build, the package check and the updater test all pass.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Tag must match VERSION
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ("${{ github.ref_name }}" -ne "v$version") {
+            throw "Tag ${{ github.ref_name }} doesn't match VERSION ($version). Update VERSION, commit, and tag v$version."
+          }
+      - name: Check interface resources and strings
+        run: python tools/check_resources.py
+      - name: Test
+        run: dotnet test tests/LanShifter.Tests -c Release
+      - name: Build
+        run: |
+          dotnet build src/LanShifter -c Release
+          dotnet build src/LanShifter.Updater -c Release
+      - name: Package
+        id: package
+        shell: pwsh
+        run: ./tools/package.ps1
+      - name: Updater end-to-end test
+        shell: pwsh
+        run: ./tools/test-updater.ps1
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: LanShifter ${{ steps.package.outputs.version }}
+          body_path: .github/release-notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ !contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            out/${{ steps.package.outputs.name }}
+            out/${{ steps.package.outputs.name }}.sha256

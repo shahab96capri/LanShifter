@@ -3,6 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <ResourceDictionary Source="Theme.xaml" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml" />
+                <!-- Loc.Apply swaps this for Strings/fa.xaml when the interface is in Persian. -->
+                <ResourceDictionary Source="Strings/en.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <FlowDirection x:Key="UiFlow">LeftToRight</FlowDirection>
+            <TextAlignment x:Key="UiAlign">Left</TextAlignment>
+            <FontFamily x:Key="UiFont">./Fonts/#Instrument Sans, ./Fonts/#Vazirmatn, Segoe UI</FontFamily>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
