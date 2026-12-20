@@ -258,7 +258,9 @@ namespace LanShifter.Core
                 else
                 {
                     // A lone mistyped word inside otherwise fine text.
-                    convert = conv.Known && conv.Value >= 3.4f && keep.Value < -1.5f && Letters(words[i].Text) >= 3;
+                    // Letters are counted on the converted side too: ";,n;" is one letter typed but "کودک" is four.
+                    convert = conv.Known && conv.Value >= 3.4f && keep.Value < -1.5f
+                              && Math.Max(Letters(words[i].Text), Letters(best.Words[i])) >= 3;
                 }
                 outWords[i] = convert ? best.Words[i] : words[i].Text;
                 if (convert && outWords[i] != words[i].Text)
@@ -449,6 +451,96 @@ namespace LanShifter.Core
             return word.Substring(a, b - a);
         }
 
+        /// <summary>
+        /// The part of a word that is scored. Only punctuation that can really stand outside a word is
+        /// left out: opening marks before it ("(salam", "«salam»") and closing or sentence punctuation
+        /// after it ("salam,", "salam;"). Everything else stays in and counts against the word, so keys
+        /// that type punctuation on one layout and letters on another are judged as what they are:
+        /// ";,n;" is not the English word "n" with some punctuation around it, it is "کودک" typed on the
+        /// English layout. Without this, ";vhs" was read as "vhs" and ";,n;" as "n", both real English
+        /// words, and the Persian word was never written.
+        /// </summary>
+        private static string ScoredPart(string word, LanguageModel model)
+        {
+            int a = 0, b = word.Length;
+            while (a < b && !char.IsLetter(word[a]) && CanOpenWord(word, a))
+                a++;
+
+            int end = b;
+            while (end > a && !(char.IsLetter(word[end - 1]) || CharUnicodeInfo.GetUnicodeCategory(word[end - 1]) == UnicodeCategory.NonSpacingMark))
+                end--;
+
+            // A single letter followed by punctuation ("d;", "n,") is only a word with punctuation when that
+            // letter is a word of its own, like English "a" and "I" or Persian "و".
+            if (end < b && end > a)
+            {
+                string body = word.Substring(a, end - a);
+                if (body.Count(char.IsLetter) == 1 && !(model.Frequency(body.ToLowerInvariant()) >= LoneLetterWordZipf))
+                    end = b;
+            }
+            return word.Substring(a, end - a);
+        }
+
+        /// <summary>Zipf frequency above which a one-letter token is a real word (English a 7.4, i 7.1; next is s 5.9).</summary>
+        private const float LoneLetterWordZipf = 6.5f;
+
+        /// <summary>
+        /// Whether the non-letter at <paramref name="i"/> can sit in front of a word without being part of it.
+        /// Closing marks and sentence punctuation (, ; : ! ? ) ] } and their Persian forms) never start a
+        /// word. Opening brackets and quotes, and an apostrophe, only count as outside the word when the
+        /// word also closes them ('quoted', (note), «سلام»). Digits and symbols such as # @ $ can.
+        /// </summary>
+        private static bool CanOpenWord(string word, int i)
+        {
+            char c = word[i];
+            if (c == '\'' || c == '‘' || c == '’')
+                return ClosedLater(word, i, '\'', '’');
+            switch (CharUnicodeInfo.GetUnicodeCategory(c))
+            {
+                case UnicodeCategory.ClosePunctuation:
+                case UnicodeCategory.FinalQuotePunctuation:
+                    return false;
+                case UnicodeCategory.OpenPunctuation:
+                case UnicodeCategory.InitialQuotePunctuation:
+                    // "[hk" is "جان" typed on the English layout, "[note]" is a note in brackets.
+                    return ClosedLater(word, i, Closer(c), Closer(c));
+                case UnicodeCategory.OtherPunctuation:
+                    return c == '"' && ClosedLater(word, i, '"', '"')
+                        || c == '#' || c == '@' || c == '%' || c == '&' || c == '*' || c == '¿' || c == '¡' || c == '.' || c == '/';
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>
+        /// Whether an opening bracket or quote is closed later in the same word ("(note)", "'quoted'").
+        /// In "(see below)" the "(" then counts as one unusual character of "(see", which is fine: the
+        /// English reading still wins, because the Persian one is not a word either.
+        /// </summary>
+        private static bool ClosedLater(string word, int i, char closer, char altCloser)
+        {
+            for (int k = i + 1; k < word.Length; k++)
+                if (word[k] == closer || word[k] == altCloser)
+                    return true;
+            return false;
+        }
+
+        private static char Closer(char opener)
+        {
+            switch (opener)
+            {
+                case '(': return ')';
+                case '[': return ']';
+                case '{': return '}';
+                case '«': return '»';
+                case '‹': return '›';
+                case '“': return '”';
+                case '„': return '“';
+                case '‚': return '‘';
+                default: return opener;
+            }
+        }
+
         private static string Normalize(string word, string lang)
         {
             string w = word.ToLowerInvariant().Replace('’', '\'');
@@ -460,8 +552,10 @@ namespace LanShifter.Core
         private Score ScoreWord(string word, string lang)
         {
             var model = _models.Get(lang);
-            string core = Core(word);
-            if (model == null || core.Length == 0)
+            if (model == null)
+                return default;
+            string core = ScoredPart(word, model);
+            if (core.Length == 0)
                 return default;
 
             string w = Normalize(core, lang);
