@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LanShifter.Update;
@@ -109,6 +110,17 @@ namespace LanShifter
                         window.UpdateLayout();
                         string name = $"{lang}-{(int)(scale * 100)}-main-{page.ToLowerInvariant()}{(suffix.Length > 0 ? "-" + suffix : "")}.png";
                         Save((FrameworkElement)window.Content, scale, Path.Combine(folder, name));
+                        // Windows caps a window at the screen's height, so a page taller than
+                        // that is also captured scrolled to its end.
+                        var scroller = (ScrollViewer)window.FindName("Scroller");
+                        if (scroller.ScrollableHeight > 0)
+                        {
+                            scroller.ScrollToBottom();
+                            window.UpdateLayout();
+                            Save((FrameworkElement)window.Content, scale, Path.Combine(folder, name.Replace(".png", "-end.png")));
+                            scroller.ScrollToTop();
+                            window.UpdateLayout();
+                        }
                     }
                 }
             }
@@ -157,8 +169,15 @@ namespace LanShifter
             using (var dc = visual.RenderOpen())
             {
                 dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0B, 0x10, 0x26)), null, new Rect(0, 0, w, h));
-                dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top },
-                                 null, new Rect(element.Margin.Left, element.Margin.Top, element.ActualWidth, element.ActualHeight));
+                // An absolute viewbox pins the element's own layout box, so shadows and glows
+                // that reach past it (into the margin) can't shift the picture.
+                var brush = new VisualBrush(element)
+                {
+                    Stretch = Stretch.Fill,
+                    ViewboxUnits = BrushMappingMode.Absolute,
+                    Viewbox = new Rect(-element.Margin.Left, -element.Margin.Top, w, h),
+                };
+                dc.DrawRectangle(brush, null, new Rect(0, 0, w, h));
             }
             var bmp = new RenderTargetBitmap((int)(w * scale), (int)(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             bmp.Render(visual);

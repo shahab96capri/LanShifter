@@ -65,7 +65,7 @@
                     <TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" FontSize="16" Margin="0,0,10,0" Foreground="{StaticResource Text}" />
                     <TextBlock Text="{DynamicResource s.RecentCorrections}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                 </DockPanel>
-                <StackPanel x:Name="Recent" />
+                <StackPanel x:Name="Recent" Grid.IsSharedSizeScope="True" />
                 <TextBlock x:Name="RecentEmpty" Style="{StaticResource Caption}" Margin="0,6,0,4" Text="{DynamicResource s.NoHistoryYet}" />
             </StackPanel>
         </Border>

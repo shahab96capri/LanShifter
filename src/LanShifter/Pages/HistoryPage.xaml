@@ -25,7 +25,7 @@
 
         <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="12,10">
             <StackPanel>
-                <StackPanel x:Name="List" />
+                <StackPanel x:Name="List" Grid.IsSharedSizeScope="True" />
                 <TextBlock x:Name="Empty" Text="{DynamicResource s.NoHistoryYet}" Style="{StaticResource Caption}" Margin="8,8" />
                 <Button x:Name="More" Style="{StaticResource LinkButton}" Content="{DynamicResource s.ShowMore}" HorizontalAlignment="Center" Margin="0,8,0,4" Visibility="Collapsed" />
             </StackPanel>

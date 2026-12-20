@@ -25,7 +25,9 @@ namespace LanShifter.Pages
                 Foreground = brush,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 FlowDirection = Loc.FlowOf(text),
-                TextAlignment = Loc.IsRtl ? TextAlignment.Right : TextAlignment.Left,
+                // TextAlignment is relative to the block's own direction, so text that runs
+                // against the interface is aligned to the far end, which is the interface's start.
+                TextAlignment = (Loc.FlowOf(text) == FlowDirection.RightToLeft) == Loc.IsRtl ? TextAlignment.Left : TextAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 ToolTip = text.Length > 40 ? text : null,
             };
@@ -54,10 +56,11 @@ namespace LanShifter.Pages
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            // Shared sizes keep the arrows lined up from row to row; the list sets the scope.
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "HistoryWhen" });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "HistoryCopy" });
             if (onDelete != null)
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "HistoryDelete" });
 
             var original = UserText(entry.Original, 13.5, Res("Text2"), FontWeights.Normal);
             var arrow = Icon(Loc.IsRtl ? "\uE72B" : "\uE72A", 12, Res("Text2"));
