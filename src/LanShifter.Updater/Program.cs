@@ -12,6 +12,7 @@ namespace LanShifter.Updater
     /// <summary>
     /// LanShifter.Updater.exe --target &lt;app folder&gt; --staging &lt;verified new files&gt; --backup &lt;folder&gt;
     ///                        --work &lt;update folder&gt; --pid &lt;LanShifter's process id&gt; --from &lt;version&gt; --to &lt;version&gt;
+    ///                        [--unelevate 1]   (started as administrator: restart LanShifter as the signed-in user)
     /// </summary>
     internal static class Program
     {
@@ -45,7 +46,7 @@ namespace LanShifter.Updater
             {
                 Log("Unexpected error: " + e);
                 UpdateHandoff.WriteResult(work, false, from, to, e.Message);
-                StartApp(target, elevated: IsElevated());
+                StartApp(target, Get(a, "unelevate") == "1");
                 return 1;
             }
             finally
@@ -63,7 +64,8 @@ namespace LanShifter.Updater
                 return 1;
             }
 
-            bool elevated = IsElevated();
+            // LanShifter passes --unelevate 1 when it had to start the updater as administrator.
+            bool elevated = Get(a, "unelevate") == "1" && IsElevated();
             var installer = new UpdateInstaller(Log);
             List<string> installed;
             try

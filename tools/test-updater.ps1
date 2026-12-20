@@ -55,7 +55,7 @@ try {
     if ((Get-Content (Join-Path $install "notes.txt")) -ne "my notes") { Fail "a user file next to the app was changed" }
     if ((Get-FileHash $userSettings).Hash -ne $settingsBefore.Hash) { Fail "%APPDATA% settings were changed" }
     if (Get-ChildItem $install -Recurse -Include *.lsnew, *.lsold) { Fail "temporary files were left behind" }
-    if (-not (Get-Process LanShifter -ErrorAction SilentlyContinue)) { Fail "the new version isn't running" }
+    if (-not (Get-Process LanShifter -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$install*" })) { Fail "the new version isn't running" }
     Write-Host "PASS: update installed, restarted, backup kept, user data untouched"
     Stop-LanShifter
 
@@ -71,7 +71,9 @@ try {
     if ((Get-FileHash (Join-Path $install "LanShifter.exe")).Hash -ne $exeBefore) { Fail "the previous LanShifter.exe wasn't restored" }
     if (Test-Path (Join-Path $install "BROKEN.txt")) { Fail "files added by the failed update were left behind" }
     if ((Get-Content (Join-Path $install "settings.ini")) -ne "portable=1") { Fail "settings.ini changed during rollback" }
-    if (-not (Get-Process LanShifter -ErrorAction SilentlyContinue)) { Fail "the previous version wasn't restarted" }
+    $restarted = $false
+    for ($i = 0; $i -lt 20 -and -not $restarted; $i++) { Start-Sleep -Milliseconds 500; $restarted = [bool](Get-Process LanShifter -ErrorAction SilentlyContinue) }
+    if (-not $restarted) { Fail "the previous version wasn't restarted" }
     Write-Host "PASS: failed update rolled back and the previous version restarted"
 }
 finally {

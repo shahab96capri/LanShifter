@@ -222,7 +222,8 @@ namespace LanShifter
                 Arguments = string.Join(" ",
                     Arg("target", InstallDir), Arg("staging", staged.StagingDir), Arg("backup", Path.Combine(WorkDir, "backup")),
                     Arg("work", WorkDir), Arg("pid", Process.GetCurrentProcess().Id.ToString()),
-                    Arg("from", CurrentVersion.ToString()), Arg("to", staged.Release.Version.ToString())),
+                    Arg("from", CurrentVersion.ToString()), Arg("to", staged.Release.Version.ToString()),
+                    needsAdmin ? Arg("unelevate", "1") : ""),
                 UseShellExecute = needsAdmin,
                 WorkingDirectory = runner,
             };
