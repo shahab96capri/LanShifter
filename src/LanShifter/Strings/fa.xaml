@@ -163,7 +163,7 @@
     <sys:String x:Key="s.KeyTooltipHint">برای جابه‌جایی بکشید. کلیک راست برای باز کردن LanShifter.</sys:String>
     <sys:String x:Key="s.KeyboardLanguage">زبان صفحه‌کلید</sys:String>
     <sys:String x:Key="s.FixedOk">متن با موفقیت اصلاح شد</sys:String>
-    <sys:String x:Key="s.FixedDirection">{0} ← {1}</sys:String>
+    <sys:String x:Key="s.FixedDirection">{0} ‏←‏ {1}</sys:String>
     <sys:String x:Key="s.LooksRight">متن درست به نظر می‌رسد</sys:String>
     <sys:String x:Key="s.LooksRightDetail">چیزی تغییر نکرد.</sys:String>
     <sys:String x:Key="s.SelectFirst">ابتدا متنی را انتخاب کنید</sys:String>

@@ -33,10 +33,10 @@ namespace LanShifter
                 string.Join("\t", now.AddMinutes(-minutesAgo).ToString("o", CultureInfo.InvariantCulture), a, b, from, to);
             File.WriteAllLines(Path.Combine(_samples, "history.tsv"), new[]
             {
-                Row(3, Typed("سلام من می‌خواهم", true), "سلام من می‌خواهم", "English", "Persian"),
-                Row(6, Typed("برنامه کار می‌کنم", true), "برنامه کار می‌کنم", "English", "Persian"),
-                Row(9, Typed("good morning", false), "Good morning", "Persian", "English"),
-                Row(60 * 26, "lk Windows nhvl", "من Windows دارم", "English", "Persian"),
+                Row(3, Typed("سلام من می‌خواهم", true), "سلام من می‌خواهم", "English", "فارسی"),
+                Row(6, Typed("برنامه کار می‌کنم", true), "برنامه کار می‌کنم", "English", "فارسی"),
+                Row(9, Typed("good morning", false), "Good morning", "فارسی", "English"),
+                Row(60 * 26, "lk Windows nhvl", "من Windows دارم", "English", "فارسی"),
             }, new UTF8Encoding(false));
             File.WriteAllLines(Path.Combine(_samples, "dictionary.txt"), new[] { "fa\tکیانوش", "en\tkubectl", "fa\tلن‌شیفتر" }, new UTF8Encoding(false));
             return _samples;
@@ -137,8 +137,8 @@ namespace LanShifter
             var card = new CardWindow();
             var cases = new List<(string, Action)>
             {
-                ("fixed", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Fixed, Loc.T("FixedOk"), Loc.F("FixedDirection", "English", "Persian"), "sghl", "سلام")),
-                ("fixed-long", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Fixed, Loc.T("FixedOk"), Loc.F("FixedDirection", "Persian", "English"), Typed("are you going out", false), "are you going out")),
+                ("fixed", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Fixed, Loc.T("FixedOk"), Loc.F("FixedDirection", "English", "فارسی"), "sghl", "سلام")),
+                ("fixed-long", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Fixed, Loc.T("FixedOk"), Loc.F("FixedDirection", "فارسی", "English"), Typed("are you going out", false), "are you going out")),
                 ("info", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Info, Loc.T("SelectFirst"), Loc.T("SelectFirstDetail"))),
                 ("problem", () => card.Show(new Rect(-30000, 0, 46, 46), CardTone.Problem, Loc.T("StatusNeedKeyboards"), Loc.T("StatusNeedKeyboardsDetail"))),
             };

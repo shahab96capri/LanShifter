@@ -77,7 +77,7 @@ namespace LanShifter.Pages
                 VerticalAlignment = VerticalAlignment.Center,
             };
             if (!compact && !string.IsNullOrEmpty(entry.From))
-                when.Text = $"{entry.From} → {entry.To} · {when.Text}";
+                when.Text = Loc.F("FixedDirection", entry.From, entry.To) + " · " + when.Text;
 
             var copy = IconButton("\uE8C8", Loc.T("Copy"), () =>
             {

@@ -183,7 +183,7 @@ S = {
 "KeyTooltipHint": ("Drag to move. Right-click to open LanShifter.", "برای جابه‌جایی بکشید. کلیک راست برای باز کردن LanShifter."),
 "KeyboardLanguage": ("Keyboard language", "زبان صفحه‌کلید"),
 "FixedOk": ("Text corrected successfully", "متن با موفقیت اصلاح شد"),
-"FixedDirection": ("{0} → {1}", "{0} ← {1}"),
+"FixedDirection": ("{0} → {1}", "{0} \u200f←\u200f {1}"),  # RLMs keep the order right-to-left even for two Latin names
 "LooksRight": ("Looks right already", "متن درست به نظر می‌رسد"),
 "LooksRightDetail": ("Nothing was changed.", "چیزی تغییر نکرد."),
 "SelectFirst": ("Select some text first", "ابتدا متنی را انتخاب کنید"),
