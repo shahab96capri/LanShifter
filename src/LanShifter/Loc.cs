@@ -40,15 +40,15 @@ namespace LanShifter
 
         public static string F(string key, params object[] args) => string.Format(CultureInfo.InvariantCulture, T(key), args);
 
-        /// <summary>A date and time in the interface language: the Solar Hijri calendar in Persian.</summary>
+        /// <summary>A short date and time in the interface language ("20 Dec, 08:19"): the Solar Hijri calendar in Persian.</summary>
         public static string DateTime(DateTime utc)
         {
             var local = utc.ToLocalTime();
             if (!IsRtl)
-                return local.ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture);
+                return local.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture);
             var pc = new PersianCalendar();
             string[] months = { "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند" };
-            return $"{pc.GetDayOfMonth(local)} {months[pc.GetMonth(local) - 1]} {pc.GetYear(local)}، {local:HH:mm}";
+            return $"{pc.GetDayOfMonth(local)} {months[pc.GetMonth(local) - 1]}، {local:HH:mm}";
         }
 
         /// <summary>Right-to-left for text that starts in Arabic script or Hebrew, for showing the person's own text.</summary>

@@ -115,6 +115,8 @@ namespace LanShifter
         /// <summary>Shows the panel beside the key (or in the corner of the screen when the key is hidden) and focuses it.</summary>
         internal void Open(Rect? key)
         {
+            var area = key is Rect k ? WidgetPlacement.WorkAreaAt(this, k.TopLeft) : SystemParameters.WorkArea;
+            Scroller.MaxHeight = Math.Max(240, area.Height - Body.Margin.Top - Body.Margin.Bottom - Body.Padding.Top - Body.Padding.Bottom - 16);
             Refresh();
             Opacity = 0;
             Show();
@@ -288,7 +290,7 @@ namespace LanShifter
             // Installed · latest · last checked
             string latest = u.Latest != null ? "v" + u.Latest.Version : Loc.T("NotCheckedYet");
             string checkedAt = u.LastCheck is DateTime t ? Loc.DateTime(t) : Loc.T("Never");
-            Versions.Text = Loc.F("VersionsLine", "v" + UpdateService.CurrentVersion, latest, checkedAt);
+            Versions.Text = Loc.F("VersionsLine", "v" + UpdateService.CurrentVersion, latest) + "\n" + Loc.F("CheckedLine", checkedAt);
 
             ProgressArea.Visibility = progress ? Visibility.Visible : Visibility.Collapsed;
             Bar.Value = u.Progress;

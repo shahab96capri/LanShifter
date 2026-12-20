@@ -92,14 +92,14 @@ S = {
 "FixFailedDetail": ("The app you're typing in didn't respond. Try again.", "برنامه‌ای که در آن تایپ می‌کنید پاسخ نداد. دوباره تلاش کنید."),
 "GreetTitle": ("Select mistyped text, then press this key", "متن اشتباه را انتخاب کنید و این کلید را بزنید"),
 "GreetDetail": ("Right-click the key for settings.", "برای تنظیمات روی کلید کلیک راست کنید."),
-"PanelHint": ("Select text anywhere, then press the key. With nothing selected, it fixes the line you're typing.", "متن را در هر جایی انتخاب کنید و کلید را بزنید. اگر چیزی انتخاب نشده باشد، خطی را که تایپ می‌کنید اصلاح می‌کند."),
 "LastFixEmpty": ("Your last fix will show up here.", "آخرین اصلاح شما اینجا نمایش داده می‌شود."),
 "ShortcutTakenPanel": ("Another app already uses {0}. The key still works.", "برنامه دیگری از {0} استفاده می‌کند. کلید شناور همچنان کار می‌کند."),
 "Opacity": ("Opacity", "شفافیت"),
 "AutoCheckShort": ("Check daily", "بررسی روزانه"),
 "UpdateAvailableShort": ("Version {0} is ready to install.", "نسخه {0} آماده نصب است."),
 "UpdateIdleShort": ("Updates", "به‌روزرسانی"),
-"VersionsLine": ("Installed {0} · Latest {1} · Checked {2}", "نصب‌شده {0} · جدیدترین {1} · بررسی {2}"),
+"VersionsLine": ("Installed {0} · Latest {1}", "نصب‌شده {0} · جدیدترین {1}"),
+"CheckedLine": ("Last checked {0}", "آخرین بررسی: {0}"),
 }
 
 import html

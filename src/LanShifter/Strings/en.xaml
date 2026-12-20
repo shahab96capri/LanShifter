@@ -72,12 +72,12 @@
     <sys:String x:Key="s.FixFailedDetail">The app you're typing in didn't respond. Try again.</sys:String>
     <sys:String x:Key="s.GreetTitle">Select mistyped text, then press this key</sys:String>
     <sys:String x:Key="s.GreetDetail">Right-click the key for settings.</sys:String>
-    <sys:String x:Key="s.PanelHint">Select text anywhere, then press the key. With nothing selected, it fixes the line you're typing.</sys:String>
     <sys:String x:Key="s.LastFixEmpty">Your last fix will show up here.</sys:String>
     <sys:String x:Key="s.ShortcutTakenPanel">Another app already uses {0}. The key still works.</sys:String>
     <sys:String x:Key="s.Opacity">Opacity</sys:String>
     <sys:String x:Key="s.AutoCheckShort">Check daily</sys:String>
     <sys:String x:Key="s.UpdateAvailableShort">Version {0} is ready to install.</sys:String>
     <sys:String x:Key="s.UpdateIdleShort">Updates</sys:String>
-    <sys:String x:Key="s.VersionsLine">Installed {0} · Latest {1} · Checked {2}</sys:String>
+    <sys:String x:Key="s.VersionsLine">Installed {0} · Latest {1}</sys:String>
+    <sys:String x:Key="s.CheckedLine">Last checked {0}</sys:String>
 </ResourceDictionary>

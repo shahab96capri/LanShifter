@@ -9,6 +9,8 @@
     <!-- The small settings panel that opens beside the key (right-click) or from the tray. -->
     <Border x:Name="Body" Margin="14,10,14,22" CornerRadius="18" Background="{StaticResource GlassStrong}" BorderBrush="{StaticResource GlassEdge}"
             BorderThickness="1" Padding="16,12,16,12" Effect="{StaticResource FloatShadow}">
+        <!-- Scrolls only on a screen too short for it (Open sets the limit from the work area). -->
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <StackPanel FlowDirection="{DynamicResource UiFlow}">
             <!-- Header -->
             <Grid FlowDirection="LeftToRight">
@@ -25,10 +27,8 @@
                         ToolTip="{DynamicResource s.Close}" AutomationProperties.Name="{DynamicResource s.Close}" />
             </Grid>
 
-            <TextBlock Style="{StaticResource Caption}" Text="{DynamicResource s.PanelHint}" Margin="0,8,0,10" LineHeight="18" />
-
             <!-- Last fix -->
-            <Border CornerRadius="12" Background="{StaticResource Well}" BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="12,9,12,10">
+            <Border Margin="0,10,0,0" CornerRadius="12" Background="{StaticResource Well}" BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="12,9,12,10">
                 <StackPanel>
                     <TextBlock x:Name="EmptyFix" Style="{StaticResource Caption}" Text="{DynamicResource s.LastFixEmpty}" />
                     <StackPanel x:Name="LastFix" Visibility="Collapsed">
@@ -120,7 +120,7 @@
                         <Button x:Name="OpenRelease" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{DynamicResource s.ViewOnGitHub}" FontSize="12" />
                         <TextBlock x:Name="NotesTitle" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </DockPanel>
-                    <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
+                    <ScrollViewer MaxHeight="72" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
                         <TextBlock x:Name="Notes" FontSize="12" Foreground="{StaticResource Text2}" TextWrapping="Wrap" LineHeight="18" />
                     </ScrollViewer>
                 </StackPanel>
@@ -147,5 +147,6 @@
                 <Button x:Name="Quit" Style="{StaticResource LinkButton}" FontSize="12.5" Content="{DynamicResource s.Quit}" />
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>

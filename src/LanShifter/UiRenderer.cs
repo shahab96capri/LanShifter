@@ -64,6 +64,10 @@ namespace LanShifter
                 "\"html_url\":\"https://github.com/shahab96capri/LanShifter/releases\",\"published_at\":\"2026-12-20T10:00:00Z\",\"assets\":[]," +
                 "\"body\":\"## What's new\\n- Faster fixes for long lines\\n- **Persian** interface polish\"}");
 
+            var current = GitHubRelease.Parse(
+                "{\"tag_name\":\"v" + UpdateService.CurrentVersion + "\",\"name\":\"LanShifter\",\"draft\":false,\"prerelease\":false," +
+                "\"html_url\":\"https://github.com/shahab96capri/LanShifter/releases\",\"published_at\":\"2026-12-20T10:00:00Z\",\"assets\":[],\"body\":\"\"}");
+
             // A sample last fix, made by the real converter.
             var en = Core.BuiltInLayouts.UsEnglish;
             var fa = Core.BuiltInLayouts.PersianStandard;
@@ -78,7 +82,7 @@ namespace LanShifter
             };
             foreach (var (suffix, stage, progress) in states)
             {
-                app.Updates.Preview(stage, stage == UpdateStage.UpToDate ? null : release, progress);
+                app.Updates.Preview(stage, stage == UpdateStage.UpToDate ? current : release, progress);
                 var panel = new PanelWindow { ShowActivated = false, Left = -30000, Top = 0 };
                 panel.Refresh();
                 panel.Show();

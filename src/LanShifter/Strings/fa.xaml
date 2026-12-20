@@ -72,12 +72,12 @@
     <sys:String x:Key="s.FixFailedDetail">برنامه‌ای که در آن تایپ می‌کنید پاسخ نداد. دوباره تلاش کنید.</sys:String>
     <sys:String x:Key="s.GreetTitle">متن اشتباه را انتخاب کنید و این کلید را بزنید</sys:String>
     <sys:String x:Key="s.GreetDetail">برای تنظیمات روی کلید کلیک راست کنید.</sys:String>
-    <sys:String x:Key="s.PanelHint">متن را در هر جایی انتخاب کنید و کلید را بزنید. اگر چیزی انتخاب نشده باشد، خطی را که تایپ می‌کنید اصلاح می‌کند.</sys:String>
     <sys:String x:Key="s.LastFixEmpty">آخرین اصلاح شما اینجا نمایش داده می‌شود.</sys:String>
     <sys:String x:Key="s.ShortcutTakenPanel">برنامه دیگری از {0} استفاده می‌کند. کلید شناور همچنان کار می‌کند.</sys:String>
     <sys:String x:Key="s.Opacity">شفافیت</sys:String>
     <sys:String x:Key="s.AutoCheckShort">بررسی روزانه</sys:String>
     <sys:String x:Key="s.UpdateAvailableShort">نسخه {0} آماده نصب است.</sys:String>
     <sys:String x:Key="s.UpdateIdleShort">به‌روزرسانی</sys:String>
-    <sys:String x:Key="s.VersionsLine">نصب‌شده {0} · جدیدترین {1} · بررسی {2}</sys:String>
+    <sys:String x:Key="s.VersionsLine">نصب‌شده {0} · جدیدترین {1}</sys:String>
+    <sys:String x:Key="s.CheckedLine">آخرین بررسی: {0}</sys:String>
 </ResourceDictionary>
