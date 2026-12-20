@@ -1,7 +1,6 @@
-LanShifter 1.1.1 fixes Persian words that use the keys for `;` `,` `'` `[` and `]`.
+LanShifter 1.1.2 makes the floating key quieter and keeps it on screen.
 
-**Download:** `LanShifter-v1.1.1-win.zip` below. Unzip it and run `LanShifter.exe`; nothing to install on Windows 10 or 11. If you already have 1.1.0, right-click the key and press **Check for updates**.
+**Download:** `LanShifter-v1.1.2-win.zip` below. Unzip it and run `LanShifter.exe`; nothing to install on Windows 10 or 11. If you already have 1.1.0 or 1.1.1, right-click the key and press **Check for updates**.
 
-- Words typed on the English layout that start or end with these keys are now converted. On the Persian keyboard they type letters (`;` ک, `,` و, `'` گ, `[` ج, `]` چ), so `;,n;` becomes کودک, `;vhs` becomes کراس, `d;` becomes یک and `]hd` becomes چای, also when the word is selected on its own.
-- Persian words such as کوچه, کوه and گوش are no longer turned into English-layout gibberish when you fix them by mistake.
-- Real punctuation is left alone: a comma after a word, a quotation in quotes or a note in brackets stays as it was.
+- No more card next to the key after each fix. The key's ring tells you how it went instead: green when the text was fixed, blue when there was nothing to change or nothing selected, red when it can't work yet.
+- The key no longer goes missing while LanShifter is running. If Windows stops drawing it or lets it slip under other windows (after the PC wakes up, the screen is unlocked, a monitor is plugged in or out, or at sign-in), LanShifter now notices within a few seconds and shows it again, so you don't have to hide and show it from the tray icon. It still steps aside for full-screen videos, games and slide shows.

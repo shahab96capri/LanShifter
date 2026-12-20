@@ -7,14 +7,13 @@ Typed `sghl o,fd?` with English on when you meant Persian? Select it, press the 
 
 1. Unzip `LanShifter-v<version>-win.zip` and run `LanShifter.exe`. The floating key appears near the bottom-right of the screen.
 2. Select mistyped text in any app.
-3. Click the key (or press **Ctrl + Alt + Space**). The text is replaced in place, a small card shows what changed, and the keyboard switches to the language you meant.
+3. Click the key (or press **Ctrl + Alt + Space**). The text is replaced in place and the keyboard switches to the language you meant. The key's ring glows green when it fixed something, blue when there was nothing to change and red when it can't work yet (for example with only one keyboard installed). No card opens.
 
 With nothing selected, it fixes the line you are typing (from the start of the line to the cursor).
 
 - **Drag** the key to move it. It remembers where you leave it, on any monitor.
 - **Right-click** the key, or click the tray icon, for the settings panel: your last fix, your keyboards, switch keyboard
   after fixing, start with Windows, the shortcut, the key's opacity, the interface language and updates.
-- The result card's language button shows the keyboard language of the app you're typing in; click it to switch.
 - The interface is available in **English** and **Persian** (right-to-left).
 
 It needs .NET Framework 4.8, which is already part of Windows 10 (1903+) and Windows 11. Nothing to install.
@@ -59,7 +58,7 @@ dotnet build src/LanShifter.Updater -c Release   # LanShifter.Updater.exe
 dotnet test tests/LanShifter.Tests               # engine and update tests
 pwsh tools/package.ps1                           # out/LanShifter-v<VERSION>-win.zip and its .sha256
 pwsh tools/test-updater.ps1                      # end-to-end updater test on Windows (after packaging)
-LanShifter.exe --render-ui <folder>              # renders the key, card and panel states, EN and FA, at 100/150/200 %
+LanShifter.exe --render-ui <folder>              # renders the key, welcome card and panel states, EN and FA, at 100/150/200 %
 python tools/check_resources.py                  # every XAML resource and interface string exists, in both languages
 python tools/strings.py                          # regenerates Strings/en.xaml and fa.xaml
 python tools/make_icons.py                       # regenerates the icon and logo assets from assets/brand
@@ -70,7 +69,7 @@ python tools/build_models.py src/LanShifter.Core/Models   # regenerate language 
 - `src/LanShifter.Core`: layout tables, language models, the converter (platform independent).
 - `src/LanShifter.Update`: release parsing, version comparison, package selection, checksums, safe extraction and the file swap (platform independent, unit tested).
 - `src/LanShifter.Updater`: the helper that installs an update after LanShifter closes.
-- `src/LanShifter`: the WPF app: floating key, result card, settings panel, Windows layout reading, clipboard and keystroke bridge.
+- `src/LanShifter`: the WPF app: floating key, welcome card, settings panel, Windows layout reading, clipboard and keystroke bridge.
 - `assets/brand`: the original logo and the cut-outs made from it.
 
 Fonts: Vazirmatn and Instrument Sans (SIL Open Font License). Word frequencies: the `wordfreq` project (CC BY-SA 4.0).

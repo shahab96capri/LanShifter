@@ -22,6 +22,14 @@ namespace LanShifter
         private readonly FixService _service;
         private readonly CardWindow _card = new CardWindow();
         private readonly DispatcherTimer _languageTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        private readonly DispatcherTimer _guardTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        private readonly DispatcherTimer _refreshSoon = new DispatcherTimer();
+        private static readonly int WM_TASKBARCREATED = Native.RegisterWindowMessage("TaskbarCreated");
+        private const int WM_DISPLAYCHANGE = 0x007E, WM_POWERBROADCAST = 0x0218, WM_SETTINGCHANGE = 0x001A;
+        private const int PBT_APMRESUMESUSPEND = 0x7, PBT_APMRESUMEAUTOMATIC = 0x12, SPI_SETWORKAREA = 0x2F;
+        private int _misses;
+        private DateTime _lastRefresh = DateTime.MinValue;
+        private bool _locked, _refreshing, _guarding;
 
         private bool _down, _dragging;
         private Native.POINT _downCursor;
@@ -47,7 +55,26 @@ namespace LanShifter
             MouseLeave += (s, e) => ApplyOpacity();
 
             _languageTimer.Tick += (s, e) => TrackLanguage();
-            Loaded += (s, e) => { PlaceInitially(); ApplyOpacity(); TrackLanguage(); _languageTimer.Start(); };
+            Loaded += (s, e) =>
+            {
+                PlaceInitially();
+                ApplyOpacity();
+                TrackLanguage();
+                _languageTimer.Start();
+                if (App.RenderingPreviews || _guarding)
+                    return;
+                _guarding = true;
+                _guardTimer.Start();
+                Microsoft.Win32.SystemEvents.SessionSwitch += OnSessionSwitch;
+                // Started with Windows, the desktop may still be settling: draw the key once more when it has.
+                RefreshSoon(4);
+            };
+            _guardTimer.Tick += (s, e) => Guard();
+            _refreshSoon.Tick += (s, e) =>
+            {
+                _refreshSoon.Stop();
+                Refresh("after start, a display change, sign-in or wake", minGapSeconds: 10);
+            };
             IsVisibleChanged += (s, e) => { if (IsVisible) _languageTimer.Start(); else _languageTimer.Stop(); };
         }
 
@@ -84,6 +111,9 @@ namespace LanShifter
         protected override void OnClosed(EventArgs e)
         {
             _languageTimer.Stop();
+            _guardTimer.Stop();
+            _refreshSoon.Stop();
+            Microsoft.Win32.SystemEvents.SessionSwitch -= OnSessionSwitch;
             _card.Close();
             base.OnClosed(e);
         }
@@ -95,7 +125,153 @@ namespace LanShifter
                 handled = true;
                 return new IntPtr(Native.MA_NOACTIVATE);
             }
+            // Screens changed, the PC woke up, the taskbar moved or Explorer restarted: Windows can lose an
+            // always-on-top, see-through window then. Put the key back once things have settled.
+            if (msg == WM_DISPLAYCHANGE || msg == WM_TASKBARCREATED
+                || (msg == WM_POWERBROADCAST && (wParam.ToInt64() == PBT_APMRESUMEAUTOMATIC || wParam.ToInt64() == PBT_APMRESUMESUSPEND))
+                || (msg == WM_SETTINGCHANGE && wParam.ToInt64() == SPI_SETWORKAREA))
+                RefreshSoon(2);
             return IntPtr.Zero;
+        }
+
+        // ------------------------------------------------------------ staying visible
+
+        private void OnSessionSwitch(object sender, Microsoft.Win32.SessionSwitchEventArgs e)
+        {
+            // Raised on a system thread.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                switch (e.Reason)
+                {
+                    case Microsoft.Win32.SessionSwitchReason.SessionLock:
+                    case Microsoft.Win32.SessionSwitchReason.ConsoleDisconnect:
+                    case Microsoft.Win32.SessionSwitchReason.RemoteDisconnect:
+                        _locked = true;
+                        break;
+                    case Microsoft.Win32.SessionSwitchReason.SessionUnlock:
+                    case Microsoft.Win32.SessionSwitchReason.SessionLogon:
+                    case Microsoft.Win32.SessionSwitchReason.ConsoleConnect:
+                    case Microsoft.Win32.SessionSwitchReason.RemoteConnect:
+                        _locked = false;
+                        RefreshSoon(2);
+                        break;
+                }
+            }));
+        }
+
+        private static readonly string[] ShellClasses =
+        {
+            "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd",
+            "ForegroundStaging", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland",
+        };
+
+        private void RefreshSoon(double seconds)
+        {
+            _refreshSoon.Stop();
+            _refreshSoon.Interval = TimeSpan.FromSeconds(seconds);
+            _refreshSoon.Start();
+        }
+
+        /// <summary>
+        /// Every two seconds: is the key really on screen? Windows sometimes stops drawing it, or lets it slip
+        /// under other windows, while LanShifter thinks it's showing. Hiding and showing it again (what the person
+        /// had to do by hand) fixes that, so do it for them.
+        /// </summary>
+        private void Guard()
+        {
+            if (!_settings.KeyVisible || _down || _refreshing || _locked)
+                return;
+            if (!IsVisible)
+            {
+                Refresh("hidden");
+                return;
+            }
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero)
+                return;
+            if (!Native.IsWindowVisible(hwnd) || Native.IsIconic(hwnd))
+            {
+                Refresh("not shown by Windows");
+                return;
+            }
+            if ((Native.GetWindowLong(hwnd, Native.GWL_EXSTYLE) & Native.WS_EX_TOPMOST) == 0)
+                Native.BringToTopmost(hwnd);
+
+            // A full-screen video, game or slide show, or Windows' own Start menu, search or task switcher is in
+            // front: the key is meant to be covered.
+            var fg = Native.GetForegroundWindow();
+            if (fg == IntPtr.Zero || Native.IsFullScreen(fg) || ShellClasses.Contains(Native.ClassOf(fg)))
+            {
+                _misses = 0;
+                return;
+            }
+
+            // What does Windows show at the middle of the key? Our see-through window only counts where it's drawn.
+            IntPtr root;
+            try
+            {
+                var c = Key.PointToScreen(new Point(Key.ActualWidth / 2, Key.ActualHeight / 2));
+                var hit = Native.WindowFromPoint(new Native.POINT { X = (int)c.X, Y = (int)c.Y });
+                root = hit == IntPtr.Zero ? IntPtr.Zero : Native.GetAncestor(hit, Native.GA_ROOT);
+            }
+            catch (InvalidOperationException)
+            {
+                return;
+            }
+            Native.GetWindowThreadProcessId(root, out uint pid);
+            if (root != IntPtr.Zero && pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id)
+            {
+                _misses = 0;
+                return;
+            }
+
+            // Something else is there. Give passing menus and tooltips a moment before acting.
+            _misses++;
+            if (_misses < 2)
+                return;
+            bool otherOnTop = root != IntPtr.Zero && (Native.GetWindowLong(root, Native.GWL_EXSTYLE) & Native.WS_EX_TOPMOST) != 0;
+            Native.GetWindowThreadProcessId(fg, out uint fgPid);
+            if (otherOnTop && pid == fgPid)
+            {
+                // A menu, list or tooltip of the app being used: it's open on purpose and goes away by itself.
+                _misses = 0;
+                return;
+            }
+            if (otherOnTop && _misses < 8)
+            {
+                // Another always-on-top window (or the Start menu) is over it: step in front of it quietly.
+                Native.BringToTopmost(hwnd);
+                return;
+            }
+            Refresh("covered by " + (root == IntPtr.Zero ? "nothing" : Native.ClassOf(root)));
+        }
+
+        /// <summary>Hides and shows the key again, back on screen and on top. Not more often than every half minute.</summary>
+        private void Refresh(string reason, double minGapSeconds = 30)
+        {
+            if (!_settings.KeyVisible || _down || _refreshing || _locked || (DateTime.UtcNow - _lastRefresh).TotalSeconds < minGapSeconds)
+                return;
+            _lastRefresh = DateTime.UtcNow;
+            _misses = 0;
+            Diagnostics.Log("Showing the widget again: " + reason);
+            _refreshing = true;
+            try
+            {
+                LangMenu.IsOpen = false;
+                Hide();
+                KeepOnScreen();
+                Show();
+                Native.BringToTopmost(new WindowInteropHelper(this).Handle);
+                ApplyOpacity(preview: true);
+            }
+            catch (Exception ex)
+            {
+                Diagnostics.Log("Couldn't show the widget again: " + ex.Message);
+            }
+            finally
+            {
+                _refreshing = false;
+            }
         }
 
         // ------------------------------------------------------------ look
@@ -277,7 +453,7 @@ namespace LanShifter
             Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out uint pid);
             if (pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id)
             {
-                Report(CardTone.Info, Loc.T("SwitchToYourApp"), Loc.T("SwitchToYourAppDetail"));
+                Feedback(CardTone.Info);
                 return;
             }
 
@@ -289,51 +465,35 @@ namespace LanShifter
             catch (Exception ex)
             {
                 Diagnostics.Log("Fix failed: " + ex);
-                Report(CardTone.Problem, Loc.T("FixFailed"), Loc.T("FixFailedDetail"));
+                Feedback(CardTone.Problem);
                 return;
             }
 
-            var c = result.Conversion;
+            // No card after a fix (1.1.2): the key's ring says how it went. Green with a pop: fixed.
+            // Blue with a shake: nothing to change or nothing selected. Red with a shake: it can't work yet.
             switch (result.Outcome)
             {
                 case FixOutcome.Fixed:
                     Feedback(CardTone.Fixed);
-                    ShowCard(CardTone.Fixed, Loc.T("FixedOk"), Loc.F("FixedDirection", c.From?.DisplayName, c.To?.DisplayName), c.Original, c.Text);
-                    App.Instance.OnFixed(c);
+                    App.Instance.OnFixed(result.Conversion);
                     _lastLayout = null;
                     break;
                 case FixOutcome.AlreadyRight:
-                    Report(CardTone.Info, Loc.T("LooksRight"), Loc.T("LooksRightDetail"));
-                    break;
                 case FixOutcome.NothingSelected:
-                    Report(CardTone.Info, Loc.T("SelectFirst"), Loc.T("SelectFirstDetail"));
+                    Feedback(CardTone.Info);
                     break;
                 case FixOutcome.NeedTwoKeyboards:
-                    Report(CardTone.Problem, Loc.T("StatusNeedKeyboards"), Loc.T("StatusNeedKeyboardsDetail"));
+                    Feedback(CardTone.Problem);
                     break;
             }
         }
 
-        private void Report(CardTone tone, string message, string detail)
+        /// <summary>The first-run welcome beside the key; the only time the card opens on its own.</summary>
+        internal void Greet()
         {
-            Feedback(tone);
-            ShowCard(tone, message, detail, null, null);
+            if (IsVisible)
+                _card.Show(KeyBounds, CardTone.Info, Loc.T("GreetTitle"), Loc.T("GreetDetail"), seconds: 8);
         }
-
-        private void ShowCard(CardTone tone, string message, string detail, string before, string after, double seconds = 0)
-        {
-            if (!IsVisible)
-            {
-                // The key is hidden (shortcut only): show the card where the key would be.
-                if (tone == CardTone.Fixed)
-                    App.Instance.ShowTrayNote(message, (after ?? "").Length > 80 ? after.Substring(0, 79) + "…" : after);
-                return;
-            }
-            _card.Show(KeyBounds, tone, message, detail, before, after, seconds);
-        }
-
-        internal void Greet() =>
-            ShowCard(CardTone.Info, Loc.T("GreetTitle"), Loc.T("GreetDetail"), null, null, seconds: 8);
 
         // ------------------------------------------------------------ placement
 
