@@ -29,7 +29,6 @@ namespace LanShifter
         /// <summary>How opaque the floating widget is while the mouse is away from it (0.35 to 1).</summary>
         public double WidgetOpacity { get; set; } = 1.0;
 
-        public bool KeepHistory { get; set; } = true;
         public bool AutoCheckUpdates { get; set; } = true;
         public DateTime? LastUpdateCheck { get; set; }
 
@@ -57,7 +56,6 @@ namespace LanShifter
                 if (values.TryGetValue("UiLanguage", out var lang) && (lang == "en" || lang == "fa"))
                     s.UiLanguage = lang;
                 s.WidgetOpacity = Math.Max(0.35, Math.Min(1.0, Num(values, "WidgetOpacity") ?? 1.0));
-                s.KeepHistory = Flag(values, "KeepHistory", true);
                 s.AutoCheckUpdates = Flag(values, "AutoCheckUpdates", true);
                 if (values.TryGetValue("LastUpdateCheck", out var last) &&
                     DateTime.TryParse(last, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when))
@@ -97,7 +95,6 @@ namespace LanShifter
                     "FirstRun=" + FirstRun,
                     "UiLanguage=" + UiLanguage,
                     "WidgetOpacity=" + WidgetOpacity.ToString("0.##", inv),
-                    "KeepHistory=" + KeepHistory,
                     "AutoCheckUpdates=" + AutoCheckUpdates,
                     "LastUpdateCheck=" + (LastUpdateCheck?.ToString("o", inv) ?? ""),
                 });

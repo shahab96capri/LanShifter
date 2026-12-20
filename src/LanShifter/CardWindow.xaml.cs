@@ -36,7 +36,7 @@ namespace LanShifter
             };
             MouseLeave += (s, e) => { if (IsVisible) RestartTimer(2.5); };
             CloseButton.Click += (s, e) => FadeOut();
-            SettingsButton.Click += (s, e) => { HideNow(); App.Instance.ShowMain(); };
+            SettingsButton.Click += (s, e) => { HideNow(); App.Instance.ShowPanel(); };
             LangButton.Click += (s, e) => App.Instance.Key?.OpenLanguageMenu(LangButton);
             SwitchToggle.Checked += (s, e) => SetSwitch(true);
             SwitchToggle.Unchecked += (s, e) => SetSwitch(false);

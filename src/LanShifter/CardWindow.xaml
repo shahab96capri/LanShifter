@@ -23,7 +23,7 @@
                 <Image Source="pack://application:,,,/Assets/Mark.png" Height="20" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock Grid.Column="1" Text="LanShifter" FontFamily="{x:Static local:App.UiFont}" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,1" VerticalAlignment="Center" />
                 <Button x:Name="SettingsButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE713;" Focusable="False"
-                        ToolTip="{DynamicResource s.OpenLanShifter}" AutomationProperties.Name="{DynamicResource s.OpenLanShifter}" />
+                        ToolTip="{DynamicResource s.Settings}" AutomationProperties.Name="{DynamicResource s.Settings}" />
                 <Button x:Name="CloseButton" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE8BB;" FontSize="11" Focusable="False"
                         ToolTip="{DynamicResource s.Close}" AutomationProperties.Name="{DynamicResource s.Close}" />
             </Grid>

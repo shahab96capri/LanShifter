@@ -51,19 +51,6 @@ namespace LanShifter
             return $"{pc.GetDayOfMonth(local)} {months[pc.GetMonth(local) - 1]} {pc.GetYear(local)}، {local:HH:mm}";
         }
 
-        public static string Time(DateTime utc) => utc.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
-
-        /// <summary>"Today, 10:23" style for history rows.</summary>
-        public static string When(DateTime utc)
-        {
-            var local = utc.ToLocalTime();
-            if (local.Date == System.DateTime.Now.Date)
-                return Time(utc);
-            if (local.Date == System.DateTime.Now.Date.AddDays(-1))
-                return T("Yesterday") + " " + Time(utc);
-            return DateTime(utc);
-        }
-
         /// <summary>Right-to-left for text that starts in Arabic script or Hebrew, for showing the person's own text.</summary>
         public static FlowDirection FlowOf(string text)
         {
@@ -75,6 +62,28 @@ namespace LanShifter
                     return FlowDirection.LeftToRight;
             }
             return FlowDirection.LeftToRight;
+        }
+
+        /// <summary>A text block for the person's own text, in the right font and direction, aligned to the interface's start.</summary>
+        public static System.Windows.Controls.TextBlock UserText(string text, double size, Brush brush, FontWeight weight)
+        {
+            text = (text ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+            bool arabic = IsArabicScript(text);
+            var flow = FlowOf(text);
+            return new System.Windows.Controls.TextBlock
+            {
+                Text = text,
+                FontFamily = FontOf(text),
+                FontSize = arabic ? size + 1 : size,
+                FontWeight = weight,
+                Foreground = brush,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                FlowDirection = flow,
+                // TextAlignment is relative to the block's own direction, so text that runs
+                // against the interface is aligned to the far end, which is the interface's start.
+                TextAlignment = (flow == FlowDirection.RightToLeft) == IsRtl ? TextAlignment.Left : TextAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
         }
 
         public static FontFamily FontOf(string text) => IsArabicScript(text) ? App.PersianFont : App.UiFont;

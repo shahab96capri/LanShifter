@@ -41,7 +41,7 @@ jobs:
           if (Test-Path out/ui/render-error.txt) { Get-Content out/ui/render-error.txt; throw "Rendering failed" }
           $count = (Get-ChildItem out/ui -Filter *.png).Count
           Write-Host "$count screenshots"
-          if ($count -lt 90) { throw "Expected every page and widget state, got $count images" }
+          if ($count -lt 54) { throw "Expected every page and widget state, got $count images" }
       - uses: actions/upload-artifact@v4
         with:
           name: LanShifter-package

@@ -8,7 +8,7 @@ You never upload files by hand.
 1. **Set the version.** Edit `VERSION` to the new number, `MAJOR.MINOR.PATCH` (for example `1.2.0`).
    Use PATCH for fixes, MINOR for new features, MAJOR for big or incompatible changes.
 2. **Write the release notes** in `.github/release-notes.md` (Markdown). They become the release description and
-   are shown in LanShifter's Updates page. Mention the download name `LanShifter-v1.2.0-win.zip`.
+   are shown in LanShifter's settings panel when the update is offered. Mention the download name `LanShifter-v1.2.0-win.zip`.
 3. **Commit and push** to `main`:
    ```
    git add VERSION .github/release-notes.md
@@ -33,7 +33,7 @@ You never upload files by hand.
 
    If any step fails, nothing is published. Fix the problem, then move the tag:
    `git tag -f v1.2.0 && git push -f origin v1.2.0`.
-6. **Done.** Within a day (or immediately via **Updates › Check for updates**) LanShifter users are offered 1.2.0.
+6. **Done.** Within a day (or immediately via right-click on the key › **Check for updates**) LanShifter users are offered 1.2.0.
 
 Never edit or replace the assets of a published release: installed copies verify the package against its
 `.sha256`, and changing either breaks that. Publish a new version instead.
@@ -46,9 +46,9 @@ Never edit or replace the assets of a published release: installed copies verify
   update (whose `LanShifter.exe` exits at once) is rolled back and the previous version restarted. Run it locally with
   `pwsh tools/package.ps1; pwsh tools/test-updater.ps1`.
 - **For real, end to end:** install the current release (say 1.1.0) in a folder, then publish 1.1.1 as above (a
-  one-line change and a version bump is enough). Open LanShifter › Updates › Check for updates. It should show
+  one-line change and a version bump is enough). Right-click the key and press Check for updates in the panel. It should show
   "A new version is available." with the 1.1.1 notes; press **Update now** and watch it download, verify, close and
-  reopen as 1.1.1 ("Update completed."). Your settings, dictionary and history stay. The previous version is kept in
+  reopen as 1.1.1 ("Update completed."). Your settings stay. The previous version is kept in
   `%LOCALAPPDATA%\LanShifter\Updates\backup`, and the updater's log is `%LOCALAPPDATA%\LanShifter\Updates\updater.log`.
 - **No update:** on the newest version, Check for updates shows "You are using the latest version."
 - **Network error:** disconnect from the internet and check: "GitHub couldn't be reached…"; nothing changes.

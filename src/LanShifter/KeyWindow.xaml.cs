@@ -13,8 +13,8 @@ using LanShifter.Core;
 namespace LanShifter
 {
     /// <summary>
-    /// The floating widget: a keycap with the LanShifter mark (click to fix, drag to move, right-click to open
-    /// LanShifter) and the current keyboard language. It never takes focus, so typing is never interrupted.
+    /// The floating widget: a keycap with the LanShifter mark. Click to fix, drag to move, right-click for the
+    /// settings panel. It never takes focus, so typing is never interrupted.
     /// </summary>
     public partial class KeyWindow : Window
     {
@@ -40,10 +40,9 @@ namespace LanShifter
             Key.MouseLeftButtonDown += OnDown;
             Key.MouseMove += OnMove;
             Key.MouseLeftButtonUp += OnUp;
-            Key.MouseRightButtonUp += (s, e) => { e.Handled = true; App.Instance.ShowMain(); };
+            Key.MouseRightButtonUp += (s, e) => { e.Handled = true; _card.HideNow(); App.Instance.ShowPanel(); };
             Key.LostMouseCapture += (s, e) => { if (_down) { _down = false; Press(false); } };
             Key.ToolTip = BuildTooltip();
-            LangButton.Click += (s, e) => OpenLanguageMenu(Pill);
             MouseEnter += (s, e) => ApplyOpacity();
             MouseLeave += (s, e) => ApplyOpacity();
 
@@ -170,10 +169,7 @@ namespace LanShifter
             if (layout == null || layout == _lastLayout)
                 return;
             _lastLayout = layout;
-            string code = ShortCode(layout);
-            LangCode.Text = code;
-            _card.SetLanguage(code);
-            LangButton.ToolTip = layout.DisplayName;
+            _card.SetLanguage(ShortCode(layout));
         }
 
         internal static string ShortCode(KeyboardLayout layout) =>
@@ -196,7 +192,7 @@ namespace LanShifter
                     Foreground = (Brush)FindResource("Cyan"),
                 };
                 var code = new TextBlock { Text = ShortCode(l), FontWeight = FontWeights.SemiBold, Width = 30, FontFamily = App.UiFont, Foreground = (Brush)FindResource("Text"), VerticalAlignment = VerticalAlignment.Center };
-                var name = Pages.Rows.UserText(l.DisplayName, 13, (Brush)FindResource("Text2"), FontWeights.Normal);
+                var name = Loc.UserText(l.DisplayName, 13, (Brush)FindResource("Text2"), FontWeights.Normal);
                 DockPanel.SetDock(check, Dock.Left);
                 DockPanel.SetDock(code, Dock.Left);
                 row.Children.Add(check);

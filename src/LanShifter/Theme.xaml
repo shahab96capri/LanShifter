@@ -52,13 +52,8 @@
         <GradientStop Color="#4000A8FF" Offset="0" />
         <GradientStop Color="#337C3AED" Offset="1" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="NavSelected" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#5A2A3FA8" Offset="0" />
-        <GradientStop Color="#3A4A2FA8" Offset="1" />
-    </LinearGradientBrush>
 
     <DropShadowEffect x:Key="FloatShadow" Color="{StaticResource ShadowColor}" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.6" />
-    <DropShadowEffect x:Key="CardShadow" Color="{StaticResource ShadowColor}" BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.35" />
     <DropShadowEffect x:Key="CyanGlow" Color="{StaticResource CyanColor}" BlurRadius="14" ShadowDepth="0" Opacity="0.55" />
 
     <!-- Windows 11 icons, falling back to the Windows 10 icon font. -->
@@ -86,25 +81,6 @@
         <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale" />
     </Style>
 
-    <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="22" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-    </Style>
-
-    <Style x:Key="PageSubtitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource Text2}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,4,0,0" />
-    </Style>
-
-    <Style x:Key="SectionTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="14.5" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-    </Style>
-
     <Style x:Key="Caption" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Foreground" Value="{StaticResource Text2}" />
@@ -118,20 +94,6 @@
     </Style>
 
     <!-- ============================================================ surfaces -->
-
-    <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Glass}" />
-        <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="Padding" Value="20,16" />
-    </Style>
-
-    <Style x:Key="Row" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="10,8" />
-    </Style>
 
     <Style x:Key="Divider" TargetType="Border">
         <Setter Property="Height" Value="1" />
@@ -151,15 +113,6 @@
         <Setter Property="TextElement.FontSize" Value="12" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
         <Setter Property="TextElement.Foreground" Value="{StaticResource Text}" />
-    </Style>
-
-    <Style x:Key="Tag" TargetType="Border">
-        <Setter Property="Background" Value="#2600A8FF" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="7,2,7,3" />
-        <Setter Property="TextElement.FontSize" Value="11" />
-        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
-        <Setter Property="TextElement.Foreground" Value="{StaticResource Cyan}" />
     </Style>
 
     <!-- ============================================================ buttons -->
@@ -201,31 +154,7 @@
         </Setter>
     </Style>
 
-    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" CornerRadius="10" Background="{StaticResource Well}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
-                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource WellHover}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource Surface}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Text-only action: "See all", "Clear". -->
+    <!-- Text-only action: "View on GitHub", "Quit". -->
     <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Foreground" Value="{StaticResource Blue}" />
         <Setter Property="Padding" Value="2" />
@@ -246,7 +175,7 @@
         </Setter>
     </Style>
 
-    <!-- Square icon button: copy, delete, settings, close. -->
+    <!-- Square icon button: settings, close. -->
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Foreground" Value="{StaticResource Text2}" />
         <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
@@ -278,85 +207,7 @@
         </Setter>
     </Style>
 
-    <!-- Title bar buttons (minimise, maximise, close). -->
-    <Style x:Key="CaptionButton" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource Text2}" />
-        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="Width" Value="46" />
-        <Setter Property="Height" Value="40" />
-        <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" Background="Transparent" CornerRadius="6" Margin="2,4">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#1494A3B8" />
-                            <Setter Property="Foreground" Value="{StaticResource Text}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" Background="Transparent" CornerRadius="6" Margin="2,4,6,4">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#E0C42B1C" />
-                            <Setter Property="Foreground" Value="White" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Side navigation item. Content is a two-column grid: icon, label. -->
-    <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-        <Setter Property="Foreground" Value="{StaticResource Text2}" />
-        <Setter Property="FontSize" Value="13.5" />
-        <Setter Property="Height" Value="46" />
-        <Setter Property="Margin" Value="0,0,0,6" />
-        <Setter Property="GroupName" Value="Nav" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Grid>
-                        <Border x:Name="Bg" CornerRadius="12" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" />
-                        <Border x:Name="Bar" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" Margin="0,0,0,0"
-                                Background="{StaticResource AccentGradient}" Opacity="0" />
-                        <ContentPresenter Margin="16,0" VerticalAlignment="Center" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#0F94A3B8" />
-                            <Setter Property="Foreground" Value="{StaticResource Text}" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource NavSelected}" />
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource GlassEdge}" />
-                            <Setter TargetName="Bar" Property="Opacity" Value="1" />
-                            <Setter Property="Foreground" Value="{StaticResource Text}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Segmented choice (interface language, dictionary language). -->
+    <!-- Segmented choice (interface language). -->
     <Style x:Key="Segment" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -454,31 +305,6 @@
     </Style>
 
     <!-- ============================================================ inputs -->
-
-    <Style x:Key="Input" TargetType="TextBox">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="CaretBrush" Value="{StaticResource Cyan}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Blue}" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Padding" Value="10,7" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Bg" CornerRadius="10" Background="{StaticResource Well}" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#3394A3B8" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource Blue}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <Style x:Key="SliderThumb" TargetType="Thumb">
         <Setter Property="Template">

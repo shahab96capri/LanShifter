@@ -39,13 +39,10 @@ namespace LanShifter
 
         private Mutex _single;
         private Forms.NotifyIcon _tray;
-        private MainWindow _main;
-        private bool _exiting;
+        private PanelWindow _panel;
 
         internal Settings Settings { get; private set; }
         internal FixService Fixer { get; private set; }
-        internal History History { get; private set; }
-        internal PersonalDictionary Dictionary { get; private set; }
         internal UpdateService Updates { get; private set; }
         internal HotkeyService Hotkeys { get; private set; }
         internal KeyWindow Key { get; private set; }
@@ -70,8 +67,6 @@ namespace LanShifter
             Loc.Apply(Settings.UiLanguage);
             Fixer = new FixService(Settings);
             Fixer.WarmUp();
-            History = new History(render ? UiRenderer.SampleFolder() : Settings.Folder);
-            Dictionary = new PersonalDictionary(render ? UiRenderer.SampleFolder() : Settings.Folder);
             Updates = new UpdateService(Settings);
             Hotkeys = new HotkeyService(Settings);
             Hotkeys.Pressed += () => Key?.Fix();
@@ -101,14 +96,13 @@ namespace LanShifter
             if (Updates.Stage == Update.UpdateStage.Completed)
                 ShowTrayNote(Loc.T("UpdateCompleted"), Loc.F("UpdateCompletedDetail", Updates.Completed));
             else if (Updates.Stage == Update.UpdateStage.Failed)
-                ShowMain("Updates");
+                ShowPanel();
 
             Updates.ScheduleAutoCheck();
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
-            _exiting = true;
             if (_tray != null)
             {
                 _tray.Visible = false;
@@ -126,39 +120,21 @@ namespace LanShifter
             e.Handled = true;
         }
 
-        // ------------------------------------------------------------ main window
+        // ------------------------------------------------------------ settings panel
 
-        internal MainWindow MainView => _main;
-
-        internal void ShowMain(string page = null)
+        /// <summary>Opens the small settings panel beside the key (or in the screen corner when the key is hidden).</summary>
+        internal void ShowPanel()
         {
-            if (_main == null)
-            {
-                _main = new MainWindow();
-                _main.Closing += (s, e) =>
-                {
-                    // Closing only hides it; LanShifter keeps running in the tray.
-                    if (_exiting)
-                        return;
-                    e.Cancel = true;
-                    _main.Hide();
-                };
-            }
-            if (page != null)
-                _main.Navigate(page);
-            else if (_main.IsVisible)
-                _main.Navigate(_main.CurrentPage ?? "Dashboard");
-            if (_main.WindowState == WindowState.Minimized)
-                _main.WindowState = WindowState.Normal;
-            _main.Show();
-            _main.Activate();
+            _panel?.Dismiss();
+            _panel = new PanelWindow();
+            _panel.Closed += (s, e) => { if (ReferenceEquals(s, _panel)) _panel = null; };
+            _panel.Open(Key != null && Key.IsVisible ? Key.KeyBounds : (Rect?)null);
         }
 
         internal void ApplyLanguage()
         {
             Loc.Apply(Settings.UiLanguage);
             BuildTrayMenu();
-            _main?.RefreshAll();
         }
 
         // ------------------------------------------------------------ widget
@@ -183,17 +159,12 @@ namespace LanShifter
         {
             if (_tray != null)
                 _tray.Text = Clip("LanShifter: " + (c.To?.DisplayName ?? ""), 63);
-            if (Settings.KeepHistory)
-                History.Add(new HistoryEntry { Time = DateTime.UtcNow, Original = c.Original, Fixed = c.Text, From = c.From?.DisplayName, To = c.To?.DisplayName });
         }
 
         internal void NotifyUpdateAvailable(string version)
         {
             ShowTrayNote(Loc.T("UpdateAvailable"), Loc.F("UpdateAvailableDetail", version));
-            _trayClickOpensUpdates = true;
         }
-
-        private bool _trayClickOpensUpdates;
 
         internal void ShowTrayNote(string title, string text)
         {
@@ -213,13 +184,9 @@ namespace LanShifter
             _tray.MouseUp += (s, e) =>
             {
                 if (e.Button == Forms.MouseButtons.Left)
-                    ShowMain();
+                    ShowPanel();
             };
-            _tray.BalloonTipClicked += (s, e) =>
-            {
-                ShowMain(_trayClickOpensUpdates ? "Updates" : null);
-                _trayClickOpensUpdates = false;
-            };
+            _tray.BalloonTipClicked += (s, e) => ShowPanel();
             BuildTrayMenu();
         }
 
@@ -228,9 +195,9 @@ namespace LanShifter
             if (_tray == null)
                 return;
             var menu = new Forms.ContextMenuStrip { RightToLeft = Loc.IsRtl ? Forms.RightToLeft.Yes : Forms.RightToLeft.No };
-            menu.Items.Add(Loc.T("OpenLanShifter"), null, (s, e) => ShowMain());
+            menu.Items.Add(Loc.T("Settings"), null, (s, e) => ShowPanel());
             menu.Items.Add(Loc.T(Settings.KeyVisible ? "HideWidget" : "ShowWidgetMenu"), null, (s, e) => SetKeyVisible(!Settings.KeyVisible));
-            menu.Items.Add(Loc.T("CheckForUpdates"), null, async (s, e) => { ShowMain("Updates"); await Updates.CheckAsync(); });
+            menu.Items.Add(Loc.T("CheckForUpdates"), null, async (s, e) => { ShowPanel(); await Updates.CheckAsync(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add(Loc.T("Quit"), null, (s, e) => Shutdown());
             var old = _tray.ContextMenuStrip;

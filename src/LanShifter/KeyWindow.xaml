@@ -2,75 +2,51 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:LanShifter"
-        Title="LanShifter" SizeToContent="WidthAndHeight"
+        Title="LanShifter" Width="76" Height="80"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
         UseLayoutRounding="True" FontFamily="{DynamicResource UiFont}">
-    <!-- The margin leaves room for the shadow. -->
+    <!-- The same size as LanShifter 1.0: a 48 px keycap; the margin leaves room for the shadow. -->
     <Grid x:Name="Shell" Margin="14,10,14,22">
-        <Border x:Name="Pill" CornerRadius="16" Background="{StaticResource GlassStrong}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1"
-                Padding="5" Effect="{StaticResource FloatShadow}">
-            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                <!-- The key: click to fix, drag to move, right-click for LanShifter. -->
-                <Grid x:Name="Key" Width="46" Height="46" Cursor="Hand" Background="Transparent"
-                      AutomationProperties.Name="{DynamicResource s.FixSelectedText}">
-                    <Border CornerRadius="12" Background="#070B1A" />
-                    <Grid x:Name="Face">
-                        <Grid.RenderTransform>
-                            <TranslateTransform x:Name="FaceShift" />
-                        </Grid.RenderTransform>
-                        <Border Margin="0,0,0,3" CornerRadius="12" BorderBrush="#30FFFFFF" BorderThickness="1,1,1,0">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.6,1">
-                                    <GradientStop Color="#243259" Offset="0" />
-                                    <GradientStop Color="#172243" Offset="0.55" />
-                                    <GradientStop Color="#111A33" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Border x:Name="Sheen" Margin="0,0,0,3" CornerRadius="12" Opacity="0">
-                            <Border.Background>
-                                <RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.2" RadiusX="0.8" RadiusY="0.8">
-                                    <GradientStop Color="#3300A8FF" Offset="0" />
-                                    <GradientStop Color="#00A855F7" Offset="1" />
-                                </RadialGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Image x:Name="Mark" Source="pack://application:,,,/Assets/Mark.png" Margin="6,6,6,9" RenderOptions.BitmapScalingMode="HighQuality"
-                               RenderTransformOrigin="0.5,0.5">
-                            <Image.RenderTransform>
-                                <ScaleTransform x:Name="MarkScale" />
-                            </Image.RenderTransform>
-                        </Image>
-                    </Grid>
-                    <!-- Success (green) or problem (red) ring that glows once. -->
-                    <Border x:Name="Ring" CornerRadius="12" BorderThickness="1.5" BorderBrush="{StaticResource Success}" Opacity="0" />
-                </Grid>
+        <!-- The key: click to fix, drag to move, right-click for settings. -->
+        <Grid x:Name="Key" Width="48" Height="48" Cursor="Hand" Background="Transparent" Effect="{StaticResource FloatShadow}"
+              AutomationProperties.Name="{DynamicResource s.FixSelectedText}">
+            <!-- Skirt: the darker sides of the key. -->
+            <Border CornerRadius="12" Background="#070B1A" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" />
+            <Grid x:Name="Face">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="FaceShift" />
+                </Grid.RenderTransform>
+                <Border Margin="1,1,1,4" CornerRadius="11" BorderBrush="#30FFFFFF" BorderThickness="1,1,1,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.6,1">
+                            <GradientStop Color="#243259" Offset="0" />
+                            <GradientStop Color="#172243" Offset="0.55" />
+                            <GradientStop Color="#111A33" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="Sheen" Margin="1,1,1,4" CornerRadius="11" Opacity="0">
+                    <Border.Background>
+                        <RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.2" RadiusX="0.8" RadiusY="0.8">
+                            <GradientStop Color="#3300A8FF" Offset="0" />
+                            <GradientStop Color="#00A855F7" Offset="1" />
+                        </RadialGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Image x:Name="Mark" Source="pack://application:,,,/Assets/Mark.png" Margin="7,7,7,10" RenderOptions.BitmapScalingMode="HighQuality"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <ScaleTransform x:Name="MarkScale" />
+                    </Image.RenderTransform>
+                </Image>
+            </Grid>
+            <!-- Success (green) or problem (red) ring that glows once. -->
+            <Border x:Name="Ring" CornerRadius="12" BorderThickness="1.5" BorderBrush="{StaticResource Success}" Opacity="0" />
+        </Grid>
 
-                <!-- Current keyboard language; click for the list. -->
-                <Button x:Name="LangButton" Margin="4,0,0,0" Cursor="Hand" Focusable="False" FontFamily="{x:Static local:App.UiFont}">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bg" CornerRadius="10" Background="Transparent" Padding="8,0,6,0" Height="46">
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="#1494A3B8" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Name="LangCode" Text="EN" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center" MinWidth="20" />
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" Foreground="{StaticResource Text2}" Margin="5,1,0,0" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Border>
-
-        <!-- Keyboard-language menu, shared by the pill and the card. -->
-        <Popup x:Name="LangMenu" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=Pill}"
+        <!-- Keyboard-language menu, opened from the result card's language button. -->
+        <Popup x:Name="LangMenu" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=Key}"
                PopupAnimation="Fade" VerticalOffset="6">
             <Border CornerRadius="12" Background="{StaticResource GlassStrong}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" Padding="6"
                     MinWidth="190" Margin="0,0,12,16" Effect="{StaticResource FloatShadow}">
