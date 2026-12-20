@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Platform-independent update logic: GitHub release parsing, version comparison,
+    asset selection, checksum verification, safe extraction and the file swap.
+    Like LanShifter.Core, its sources are compiled straight into LanShifter.exe and
+    LanShifter.Updater.exe, so the app still ships without extra DLLs. This project
+    exists so the logic can be unit tested on any OS.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>LanShifter.Update</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.ValueTuple" Version="4.5.0" />
+  </ItemGroup>
+</Project>

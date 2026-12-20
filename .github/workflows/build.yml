@@ -1,12 +1,15 @@
 name: Build
 
+# Builds, tests and packages every push and pull request. Publishing happens in release.yml,
+# only when a version tag (v1.2.3) is pushed.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -16,34 +19,38 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Test the engine
+      - name: Check interface resources and strings
+        run: python tools/check_resources.py
+      - name: Test
         run: dotnet test tests/LanShifter.Tests -c Release
-      - name: Build the app
-        run: dotnet build src/LanShifter -c Release
+      - name: Build
+        run: |
+          dotnet build src/LanShifter -c Release
+          dotnet build src/LanShifter.Updater -c Release
       - name: Package
         shell: pwsh
+        run: ./tools/package.ps1
+      - name: Updater end-to-end test
+        shell: pwsh
+        run: ./tools/test-updater.ps1
+      - name: Render the interface (English and Persian, 100/150/200 %)
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force out/LanShifter | Out-Null
-          Copy-Item src/LanShifter/bin/Release/net48/LanShifter.exe, src/LanShifter/bin/Release/net48/LanShifter.exe.config, README.md out/LanShifter/
-          Compress-Archive -Path out/LanShifter -DestinationPath out/LanShifter-windows.zip -Force
+          $p = Start-Process src/LanShifter/bin/Release/net48/LanShifter.exe -ArgumentList '--render-ui', "$PWD/out/ui" -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Rendering timed out" }
+          if (Test-Path out/ui/render-error.txt) { Get-Content out/ui/render-error.txt; throw "Rendering failed" }
+          $count = (Get-ChildItem out/ui -Filter *.png).Count
+          Write-Host "$count screenshots"
+          if ($count -lt 54) { throw "Expected every page and widget state, got $count images" }
       - uses: actions/upload-artifact@v4
         with:
-          name: LanShifter-windows
-          path: out/LanShifter-windows.zip
-      # Each push to main publishes the version in VERSION as a GitHub release
-      # (created on first push, its download refreshed afterwards).
-      - name: Read version
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        id: version
-        shell: pwsh
-        run: '"value=$((Get-Content VERSION -Raw).Trim())" >> $env:GITHUB_OUTPUT'
-      - name: Publish release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+          name: LanShifter-package
+          path: |
+            out/*.zip
+            out/*.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          tag_name: v${{ steps.version.outputs.value }}
-          name: LanShifter ${{ steps.version.outputs.value }}
-          target_commitish: ${{ github.sha }}
-          body_path: .github/release-notes.md
-          files: out/LanShifter-windows.zip
-          make_latest: true
+          name: LanShifter-ui-screenshots
+          path: out/ui
+          if-no-files-found: ignore

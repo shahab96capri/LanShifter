@@ -30,7 +30,7 @@ namespace LanShifter
 
         public FixService(Settings settings) => _settings = settings;
 
-        public Conversion Last { get; private set; }
+        public Conversion Last { get; internal set; }
 
         public IReadOnlyList<KeyboardLayout> Layouts => WindowsKeyboardLayouts.Current();
 

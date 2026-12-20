@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The update helper. LanShifter starts it (from a copy outside the app folder) right before closing;
+    it swaps in the verified new version, keeps a backup, restarts LanShifter, and rolls back if the
+    new version fails to install or start. It has no window.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>LanShifter.Updater</RootNamespace>
+    <AssemblyName>LanShifter.Updater</AssemblyName>
+    <ApplicationIcon>..\LanShifter\Assets\LanShifter.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>LanShifter</Product>
+    <Description>Installs LanShifter updates.</Description>
+    <Copyright>LanShifter</Copyright>
+    <DebugType>none</DebugType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\LanShifter.Update\*.cs" Link="Update\%(Filename)%(Extension)" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

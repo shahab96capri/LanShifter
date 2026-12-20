@@ -5,20 +5,53 @@
         Title="LanShifter" Width="76" Height="80"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
-        UseLayoutRounding="True">
-    <Grid>
-        <local:Keycap x:Name="Cap" Margin="14,10,14,22" Cursor="Hand"
-                      Effect="{StaticResource FloatShadow}"
-                      AutomationProperties.Name="Fix the keyboard language of the selected text">
-            <local:Keycap.ToolTip>
-                <ToolTip Background="{StaticResource Deep}" BorderThickness="0" Padding="10,7" HasDropShadow="True"
-                         Placement="Right" HorizontalOffset="4">
-                    <StackPanel>
-                        <TextBlock Text="Fix selected text" Foreground="{StaticResource Moon}" FontFamily="{x:Static local:App.UiFont}" FontSize="12.5" />
-                        <TextBlock Text="Drag to move. Right-click for settings." Foreground="{StaticResource Mist}" FontFamily="{x:Static local:App.UiFont}" FontSize="11.5" Margin="0,2,0,0" />
-                    </StackPanel>
-                </ToolTip>
-            </local:Keycap.ToolTip>
-        </local:Keycap>
+        UseLayoutRounding="True" FontFamily="{DynamicResource UiFont}">
+    <!-- The same size as LanShifter 1.0: a 48 px keycap; the margin leaves room for the shadow. -->
+    <Grid x:Name="Shell" Margin="14,10,14,22">
+        <!-- The key: click to fix, drag to move, right-click for settings. -->
+        <Grid x:Name="Key" Width="48" Height="48" Cursor="Hand" Background="Transparent" Effect="{StaticResource FloatShadow}"
+              AutomationProperties.Name="{DynamicResource s.FixSelectedText}">
+            <!-- Skirt: the darker sides of the key. -->
+            <Border CornerRadius="12" Background="#070B1A" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" />
+            <Grid x:Name="Face">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="FaceShift" />
+                </Grid.RenderTransform>
+                <Border Margin="1,1,1,4" CornerRadius="11" BorderBrush="#30FFFFFF" BorderThickness="1,1,1,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0.3,0" EndPoint="0.6,1">
+                            <GradientStop Color="#243259" Offset="0" />
+                            <GradientStop Color="#172243" Offset="0.55" />
+                            <GradientStop Color="#111A33" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="Sheen" Margin="1,1,1,4" CornerRadius="11" Opacity="0">
+                    <Border.Background>
+                        <RadialGradientBrush Center="0.5,0.3" GradientOrigin="0.5,0.2" RadiusX="0.8" RadiusY="0.8">
+                            <GradientStop Color="#3300A8FF" Offset="0" />
+                            <GradientStop Color="#00A855F7" Offset="1" />
+                        </RadialGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Image x:Name="Mark" Source="pack://application:,,,/Assets/Mark.png" Margin="7,7,7,10" RenderOptions.BitmapScalingMode="HighQuality"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <ScaleTransform x:Name="MarkScale" />
+                    </Image.RenderTransform>
+                </Image>
+            </Grid>
+            <!-- Success (green) or problem (red) ring that glows once. -->
+            <Border x:Name="Ring" CornerRadius="12" BorderThickness="1.5" BorderBrush="{StaticResource Success}" Opacity="0" />
+        </Grid>
+
+        <!-- Keyboard-language menu, opened from the result card's language button. -->
+        <Popup x:Name="LangMenu" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=Key}"
+               PopupAnimation="Fade" VerticalOffset="6">
+            <Border CornerRadius="12" Background="{StaticResource GlassStrong}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" Padding="6"
+                    MinWidth="190" Margin="0,0,12,16" Effect="{StaticResource FloatShadow}">
+                <StackPanel x:Name="LangItems" />
+            </Border>
+        </Popup>
     </Grid>
 </Window>

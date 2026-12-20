@@ -11,7 +11,6 @@
     <AssemblyName>LanShifter</AssemblyName>
     <ApplicationIcon>Assets\LanShifter.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
     <Product>LanShifter</Product>
     <Description>Fixes text typed on the wrong keyboard layout.</Description>
     <Copyright>LanShifter</Copyright>
@@ -21,10 +20,17 @@
   <ItemGroup>
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Assets\LanShifter.ico" />
+    <Resource Include="Assets\Mark.png" />
+    <Resource Include="Assets\Logo.png" />
   </ItemGroup>
   <ItemGroup>
     <!-- The engine is compiled straight into the exe so LanShifter ships as one file. -->
     <Compile Include="..\LanShifter.Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <!-- The update logic, shared with LanShifter.Updater.exe and unit tested through src/LanShifter.Update. -->
+    <Compile Include="..\LanShifter.Update\*.cs" Link="Update\%(Filename)%(Extension)" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <EmbeddedResource Include="..\LanShifter.Core\Models\*.lm.gz" LogicalName="LanShifter.Core.Models.%(Filename)%(Extension)" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
