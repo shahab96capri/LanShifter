@@ -47,6 +47,9 @@
 
             <!-- Switches -->
             <StackPanel Margin="0,6,0,0">
+                <CheckBox x:Name="AutoFix" Style="{StaticResource Toggle}" FontSize="13" Margin="0,4">
+                    <TextBlock Text="{DynamicResource s.AutoFix}" TextWrapping="Wrap" />
+                </CheckBox>
                 <CheckBox x:Name="SwitchKeyboard" Style="{StaticResource Toggle}" FontSize="13" Margin="0,4">
                     <TextBlock Text="{DynamicResource s.SwitchKeyboard}" TextWrapping="Wrap" />
                 </CheckBox>
@@ -61,6 +64,19 @@
                 </CheckBox>
                 <TextBlock x:Name="ShortcutTaken" Visibility="Collapsed" Style="{StaticResource Caption}" Foreground="{StaticResource Warning}" Margin="0,0,0,4" />
             </StackPanel>
+
+            <!-- Auto-fix pause -->
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{DynamicResource s.AutoFixDelay}" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Slider x:Name="AutoFixDelay" Grid.Column="1" Style="{StaticResource Range}" Minimum="300" Maximum="3000"
+                        SmallChange="100" LargeChange="300" TickFrequency="100" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                <TextBlock x:Name="AutoFixDelayValue" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
 
             <!-- Look -->
             <Grid Margin="0,6,0,0">

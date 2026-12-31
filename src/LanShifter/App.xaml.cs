@@ -46,6 +46,7 @@ namespace LanShifter
         internal UpdateService Updates { get; private set; }
         internal HotkeyService Hotkeys { get; private set; }
         internal KeyWindow Key { get; private set; }
+        internal AutoFixService Auto { get; private set; }
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -80,6 +81,8 @@ namespace LanShifter
             Updates.OnStartup();
             Hotkeys.Apply();
             Key = new KeyWindow(Settings, Fixer);
+            Auto = new AutoFixService(Settings);
+            Auto.Start();
             CreateTray();
 
             if (Settings.KeyVisible)
@@ -109,6 +112,7 @@ namespace LanShifter
                 _tray.Dispose();
             }
             Hotkeys?.Dispose();
+            Auto?.Dispose();
             _single?.Dispose();
             base.OnExit(e);
         }
@@ -196,6 +200,16 @@ namespace LanShifter
                 return;
             var menu = new Forms.ContextMenuStrip { RightToLeft = Loc.IsRtl ? Forms.RightToLeft.Yes : Forms.RightToLeft.No };
             menu.Items.Add(Loc.T("Settings"), null, (s, e) => ShowPanel());
+            var autoItem = new Forms.ToolStripMenuItem(Loc.T("AutoFix")) { Checked = Settings.AutoFix };
+            autoItem.Click += (s, e) =>
+            {
+                Settings.AutoFix = !Settings.AutoFix;
+                Settings.Save();
+                if (Auto != null)
+                    Auto.Enabled = Settings.AutoFix;
+                BuildTrayMenu();
+            };
+            menu.Items.Add(autoItem);
             menu.Items.Add(Loc.T(Settings.KeyVisible ? "HideWidget" : "ShowWidgetMenu"), null, (s, e) => SetKeyVisible(!Settings.KeyVisible));
             menu.Items.Add(Loc.T("CheckForUpdates"), null, async (s, e) => { ShowPanel(); await Updates.CheckAsync(); });
             menu.Items.Add(new Forms.ToolStripSeparator());

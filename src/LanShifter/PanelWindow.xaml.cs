@@ -40,6 +40,13 @@ namespace LanShifter
             PreviewKeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Escape) Dismiss(); };
             Closing += (s, e) => _closing = true;
 
+            Hook(AutoFix, on =>
+            {
+                app.Settings.AutoFix = on;
+                app.Settings.Save();
+                if (app.Auto != null)
+                    app.Auto.Enabled = on;
+            });
             Hook(SwitchKeyboard, on => { app.Settings.SwitchKeyboard = on; app.Settings.Save(); });
             Hook(Shortcut, on =>
             {
@@ -68,6 +75,15 @@ namespace LanShifter
                     app.Updates.ScheduleAutoCheck();
             });
 
+            AutoFixDelay.ValueChanged += (s, e) =>
+            {
+                int ms = (int)Math.Round(AutoFixDelay.Value);
+                AutoFixDelayValue.Text = ms + " ms";
+                if (_loading)
+                    return;
+                app.Settings.PauseMs = ms;
+                app.Settings.Save();
+            };
             WidgetOpacity.ValueChanged += (s, e) =>
             {
                 OpacityValue.Text = Math.Round(WidgetOpacity.Value) + "%";
@@ -158,6 +174,7 @@ namespace LanShifter
             var app = App.Instance;
             var settings = app.Settings;
             _loading = true;
+            AutoFix.IsChecked = settings.AutoFix;
             SwitchKeyboard.IsChecked = settings.SwitchKeyboard;
             Shortcut.IsChecked = settings.Shortcut;
             AutoCheck.IsChecked = settings.AutoCheckUpdates;
@@ -169,6 +186,8 @@ namespace LanShifter
             {
                 StartWithWindows.IsEnabled = false;
             }
+            AutoFixDelay.Value = Math.Max(AutoFixDelay.Minimum, Math.Min(AutoFixDelay.Maximum, settings.PauseMs));
+            AutoFixDelayValue.Text = settings.PauseMs + " ms";
             WidgetOpacity.Value = Math.Round(settings.WidgetOpacity * 100);
             OpacityValue.Text = Math.Round(WidgetOpacity.Value) + "%";
             LangEn.IsChecked = settings.UiLanguage != "fa";

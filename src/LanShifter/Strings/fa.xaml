@@ -17,6 +17,8 @@
     <sys:String x:Key="s.StatusNeedKeyboardsDetail">تنظیمات ویندوز › زمان و زبان › زبان و منطقه. LanShifter برای جابه‌جایی به دو صفحه‌کلید نیاز دارد.</sys:String>
     <sys:String x:Key="s.ShortcutEnabled">میانبر صفحه‌کلید</sys:String>
     <sys:String x:Key="s.SwitchKeyboard">تغییر زبان صفحه‌کلید پس از اصلاح</sys:String>
+    <sys:String x:Key="s.AutoFix">اصلاح خودکار هنگام تایپ</sys:String>
+    <sys:String x:Key="s.AutoFixDelay">بررسی پس از توقف تایپ</sys:String>
     <sys:String x:Key="s.SwitchKeyboardShort">تغییر زبان کیبورد</sys:String>
     <sys:String x:Key="s.StartWithWindows">اجرا همراه با ویندوز</sys:String>
     <sys:String x:Key="s.AutoCheckUpdates">بررسی خودکار به‌روزرسانی</sys:String>

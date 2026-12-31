@@ -34,6 +34,15 @@ Right-click the key and press **Check for updates** / **Update now** in the pane
 
 No token or account is needed. LanShifter asks for administrator rights only when its folder isn't writable (for example under Program Files). See [RELEASING.md](RELEASING.md) to publish a version.
 
+### Automatic fixing
+
+LanShifter can also fix text while you type, without selecting it or pressing the shortcut. Type a sentence, then stop typing for a moment (0.9 s by default). LanShifter checks the whole sentence and, if it was typed on the wrong layout, retypes it in the right language and switches the keyboard. Enter and Tab check the text first, then go through, so a message is fixed before it is sent.
+
+- Turn it on or off with **Fix automatically while typing** in the settings panel or the tray menu.
+- **Check after typing stops** sets the pause from 0.3 s to 3 s.
+- It only changes text when the result reads as real words in the other language. A correct sentence is left alone, and a brand inside a sentence stays (`lk Windows nhvl` becomes `من Windows دارم`).
+- Text that was already checked and correct is not typed again; a later fix only replaces what changed.
+
 ## How it decides
 
 - **Your keyboards:** it reads every layout installed in Windows (Settings, Time & language) and asks Windows what each key types on each layout, including Shift and AltGr. Any layout works, not only Persian and English.

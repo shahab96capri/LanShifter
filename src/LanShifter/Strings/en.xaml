@@ -17,6 +17,8 @@
     <sys:String x:Key="s.StatusNeedKeyboardsDetail">Windows Settings › Time &amp; language › Language &amp; region. LanShifter needs two keyboards to switch between.</sys:String>
     <sys:String x:Key="s.ShortcutEnabled">Keyboard shortcut</sys:String>
     <sys:String x:Key="s.SwitchKeyboard">Switch keyboard after fixing</sys:String>
+    <sys:String x:Key="s.AutoFix">Fix automatically while typing</sys:String>
+    <sys:String x:Key="s.AutoFixDelay">Check after typing stops</sys:String>
     <sys:String x:Key="s.SwitchKeyboardShort">Switch keyboard</sys:String>
     <sys:String x:Key="s.StartWithWindows">Start with Windows</sys:String>
     <sys:String x:Key="s.AutoCheckUpdates">Check for updates automatically</sys:String>

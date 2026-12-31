@@ -25,6 +25,8 @@ S = {
 
 # Settings
 "SwitchKeyboard": ("Switch keyboard after fixing", "تغییر زبان صفحه‌کلید پس از اصلاح"),
+"AutoFix": ("Fix automatically while typing", "اصلاح خودکار هنگام تایپ"),
+"AutoFixDelay": ("Check after typing stops", "بررسی پس از توقف تایپ"),
 "SwitchKeyboardShort": ("Switch keyboard", "تغییر زبان کیبورد"),
 "StartWithWindows": ("Start with Windows", "اجرا همراه با ویندوز"),
 "AutoCheckUpdates": ("Check for updates automatically", "بررسی خودکار به‌روزرسانی"),

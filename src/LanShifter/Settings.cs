@@ -18,6 +18,10 @@ namespace LanShifter
         public double? Left { get; set; }
         public double? Top { get; set; }
         public bool SwitchKeyboard { get; set; } = true;
+        public bool AutoFix { get; set; } = true;
+
+        /// <summary>How long typing must stop before the sentence is checked (300 to 3000 ms).</summary>
+        public int PauseMs { get; set; } = 900;
         public bool Shortcut { get; set; } = true;
         public Hotkey FixHotkey { get; set; } = Hotkey.Default;
         public bool KeyVisible { get; set; } = true;
@@ -49,6 +53,9 @@ namespace LanShifter
                 s.Left = Num(values, "Left");
                 s.Top = Num(values, "Top");
                 s.SwitchKeyboard = Flag(values, "SwitchKeyboard", true);
+                s.AutoFix = Flag(values, "AutoFix", true);
+                if (values.TryGetValue("PauseMs", out var pause) && int.TryParse(pause, out var ms))
+                    s.PauseMs = Math.Max(300, Math.Min(3000, ms));
                 s.Shortcut = Flag(values, "Shortcut", true);
                 s.FixHotkey = values.TryGetValue("FixHotkey", out var hk) && Hotkey.TryParse(hk, out var parsed) ? parsed : Hotkey.Default;
                 s.KeyVisible = Flag(values, "KeyVisible", true);
@@ -89,6 +96,8 @@ namespace LanShifter
                     "Left=" + (Left?.ToString(inv) ?? ""),
                     "Top=" + (Top?.ToString(inv) ?? ""),
                     "SwitchKeyboard=" + SwitchKeyboard,
+                    "AutoFix=" + AutoFix,
+                    "PauseMs=" + PauseMs,
                     "Shortcut=" + Shortcut,
                     "FixHotkey=" + FixHotkey,
                     "KeyVisible=" + KeyVisible,
